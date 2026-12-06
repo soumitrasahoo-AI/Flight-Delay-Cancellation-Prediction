@@ -3,15 +3,1174 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="refresh" content="0; url=aeropredict_flight_intelligence_platform/01_login/index.html">
-  <title>AeroPredict — Redirecting to Login</title>
-  <script>
-    window.location.replace('aeropredict_flight_intelligence_platform/01_login/index.html');
-  </script>
+  <title>AeroPredict — Flight Delay &amp; Cancellation Intelligence</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="aeropredict_flight_intelligence_platform/shared/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;family=Wix+Madefor+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.2, 0, 0, 1) both;
+    }
+    .animate-enter-delay-1 { animation-delay: 40ms; }
+    .animate-enter-delay-2 { animation-delay: 80ms; }
+    .animate-enter-delay-3 { animation-delay: 120ms; }
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 100%;
+      height: 1.5px;
+      background-color: #38BDF8;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 180ms ease-out;
+    }
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -48; }
+    }
+    .flight-arc {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 2.4s linear infinite;
+    }
+    .reveal-on-scroll {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 420ms cubic-bezier(0.2, 0, 0, 1), transform 420ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .reveal-on-scroll.is-waiting {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    @media (pointer: fine) {
+      body.plane-cursor-active { cursor: none; }
+      body.plane-cursor-active a, body.plane-cursor-active button { cursor: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+      #plane-cursor { display: none !important; }
+    }
+  </style>
 </head>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#071426;color:#F8FAFC;font-family:system-ui,-apple-system,sans-serif;">
-  <p style="font-size:14px;">
-    Redirecting to <a href="aeropredict_flight_intelligence_platform/01_login/index.html" style="color:#38BDF8;">AeroPredict Login</a>…
-  </p>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col relative overflow-x-hidden">
+
+  <!-- Mini-Plane Flying Cursor (Active on Landing View, Desktop Fine Pointer Only) -->
+  <div id="plane-cursor" class="fixed top-0 left-0 z-50 pointer-events-none hidden" aria-hidden="true" style="will-change: transform;">
+    <div id="plane-rotator" class="relative flex items-center justify-center w-8 h-8" style="transform-origin: center;">
+      <svg viewBox="0 0 24 24" class="w-6 h-6 text-secondary drop-shadow-md" fill="currentColor" aria-hidden="true">
+        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"></path>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: USER LOGIN / SIGN UP                                          -->
+  <!-- ===================================================================== -->
+  <div id="view-login" data-view="login" class="min-h-screen flex flex-col justify-between p-gutter-md sm:p-gutter-xl">
+    <header class="max-w-md w-full mx-auto flex items-center justify-between pt-2">
+      <a href="#landing" data-route="landing" class="inline-flex items-center gap-2 font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+        <i data-lucide="compass" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Explore AeroPredict</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-primary text-on-primary">
+          <i data-lucide="plane-takeoff" class="w-4 h-4" aria-hidden="true"></i>
+        </span>
+        <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">AeroPredict</span>
+      </div>
+    </header>
+
+    <main class="max-w-md w-full mx-auto my-auto py-gutter-xl">
+      <section class="rounded-xl bg-surface-container/85 backdrop-blur-xl border border-outline/50 p-gutter-xl shadow-2xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">STEP 1 OF 4 · ACCOUNT ACCESS</span>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Passenger &amp; Analyst Access</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            Verify your email and password to access your saved flights, or create a new AeroPredict account.
+          </p>
+        </div>
+
+        <!-- Segmented Log In / Sign Up Tabs -->
+        <div role="tablist" aria-label="Account authentication mode" class="grid grid-cols-2 gap-1 p-1 rounded bg-surface-container-lowest border border-outline-variant">
+          <button id="tab-btn-login" role="tab" aria-selected="true" aria-controls="panel-login" type="button" class="px-3 py-2 rounded-sm bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Log In</span>
+          </button>
+          <button id="tab-btn-signup" role="tab" aria-selected="false" aria-controls="panel-signup" type="button" class="px-3 py-2 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Sign Up</span>
+          </button>
+        </div>
+
+        <!-- PANEL 1: Log In -->
+        <form id="panel-login" role="tabpanel" aria-labelledby="tab-btn-login" class="flex flex-col gap-gutter-md" novalidate>
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email address</span>
+            <div class="relative flex items-center">
+              <i data-lucide="mail" class="w-4 h-4 absolute left-3 text-on-surface-variant pointer-events-none" aria-hidden="true"></i>
+              <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</span>
+            <div class="relative flex items-center">
+              <i data-lucide="lock" class="w-4 h-4 absolute left-3 text-on-surface-variant pointer-events-none" aria-hidden="true"></i>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password" class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-11 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+              <button type="button" data-toggle-pwd="login-password" aria-label="Show password" class="pwd-toggle absolute right-2.5 inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-on-surface">
+                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+          </label>
+
+          <p id="login-error" role="alert" class="hidden rounded bg-cancelled/20 border border-cancelled/50 px-3 py-2 font-body text-label-md text-on-error-container"></p>
+
+          <button id="login-submit-btn" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Verify &amp; Log In</span>
+          </button>
+        </form>
+
+        <!-- PANEL 2: Sign Up -->
+        <form id="panel-signup" role="tabpanel" aria-labelledby="tab-btn-signup" class="hidden flex-col gap-gutter-md" novalidate>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full name</span>
+            <div class="relative flex items-center">
+              <i data-lucide="user" class="w-4 h-4 absolute left-3 text-on-surface-variant pointer-events-none" aria-hidden="true"></i>
+              <input id="signup-name" name="name" type="text" autocomplete="name" required placeholder="Alex Morgan" class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email address</span>
+            <div class="relative flex items-center">
+              <i data-lucide="mail" class="w-4 h-4 absolute left-3 text-on-surface-variant pointer-events-none" aria-hidden="true"></i>
+              <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Create password</span>
+            <div class="relative flex items-center">
+              <i data-lucide="lock" class="w-4 h-4 absolute left-3 text-on-surface-variant pointer-events-none" aria-hidden="true"></i>
+              <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimum 8 characters" class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-11 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+              <button type="button" data-toggle-pwd="signup-password" aria-label="Show password" class="pwd-toggle absolute right-2.5 inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-on-surface">
+                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Confirm password</span>
+            <input id="signup-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Re-enter password" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+          </label>
+
+          <p id="signup-feedback" role="alert" class="hidden rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-label-md text-on-surface"></p>
+
+          <button id="signup-submit-btn" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Create Account &amp; Sign In</span>
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-2">
+          <span class="font-body text-label-md text-on-surface-variant">Previewing without backend?</span>
+          <a href="#landing" data-route="landing" class="inline-flex items-center gap-1.5 font-label text-label-md text-secondary hover:underline">
+            <span>Continue to Landing Page</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="max-w-md w-full mx-auto text-center pb-2 flex flex-col gap-2">
+      <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">
+        Standard user account · Verified via <span class="font-mono">/api/auth/login</span> &amp; <span class="font-mono">/api/auth/register</span>
+      </p>
+      <nav aria-label="Website sequence" class="flex items-center justify-center gap-gutter-md font-label text-label-md text-on-surface-variant">
+        <a href="#landing" data-route="landing" class="text-secondary hover:underline">2. Landing</a>
+        <span aria-hidden="true">·</span>
+        <a href="#dashboard" data-route="dashboard" class="hover:text-on-surface hover:underline">3. Dashboard</a>
+        <span aria-hidden="true">·</span>
+        <a href="#predict" data-route="predict" class="hover:text-on-surface hover:underline">4. Predict Delay</a>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: LANDING PAGE                                                  -->
+  <!-- ===================================================================== -->
+  <div id="view-landing" data-view="landing" class="hidden min-h-screen flex-col">
+    <header class="sticky top-0 z-30 bg-surface/85 backdrop-blur-xl border-b border-outline/40">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#landing" data-route="landing" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary rounded">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary/90 border border-secondary/30 text-on-primary shadow-md">
+            <i data-lucide="plane-takeoff" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span class="font-headline text-title-lg text-on-surface tracking-tight" data-design-text-token="title-lg">AeroPredict</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#capabilities" data-scroll-target="capabilities" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Capabilities</span>
+          </a>
+          <a href="#how-it-works" data-scroll-target="how-it-works" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">How It Works</span>
+          </a>
+          <a href="#dashboard" data-route="dashboard" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="#predict" data-route="predict" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Predict Delay</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#login" data-route="login" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs px-3.5 py-2 rounded bg-surface-container/80 border border-outline/50 text-on-surface-variant hover:text-on-surface hover:border-secondary/60 font-label text-label-lg transition-colors duration-state-change shrink-0 whitespace-nowrap">
+            <i data-lucide="user-check" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Sign In</span>
+          </a>
+
+          <a href="#dashboard" data-route="dashboard" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary transition-all duration-state-change ease-state-change shrink-0 whitespace-nowrap shadow-md">
+            <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Explore Dashboard</span>
+          </a>
+
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container/80 border border-outline/50 text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Mobile Navigation Drawer -->
+      <nav id="mobile-nav" aria-label="Mobile navigation" class="hidden md:hidden border-t border-outline/40 bg-surface-container-low/95 backdrop-blur-xl px-gutter-md py-gutter-md flex flex-col gap-gutter-sm">
+        <a href="#capabilities" data-scroll-target="capabilities" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Capabilities</a>
+        <a href="#how-it-works" data-scroll-target="how-it-works" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">How It Works</a>
+        <a href="#dashboard" data-route="dashboard" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Dashboard</a>
+        <a href="#predict" data-route="predict" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Predict Delay</a>
+        <a href="#login" data-route="login" class="px-3 py-2 rounded font-label text-label-lg text-on-surface hover:bg-surface-container inline-flex items-center gap-gutter-sm">
+          <i data-lucide="user-check" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+          <span>Sign In / Sign Up</span>
+        </a>
+        <a href="#dashboard" data-route="dashboard" class="mt-1 inline-flex items-center justify-center gap-gutter-sm px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg">
+          <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Explore Dashboard</span>
+        </a>
+      </nav>
+    </header>
+
+    <main id="landing-top" class="flex-1">
+      <!-- Hero Section -->
+      <section class="relative overflow-hidden border-b border-outline/40 bg-surface-container-lowest">
+        <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl py-section md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="animate-enter inline-flex items-center gap-gutter-sm self-start px-3 py-1.5 rounded-sm bg-surface-container/80 backdrop-blur-md border border-outline/50 hover:border-secondary/60 transition-colors duration-state-change">
+              <i data-lucide="radar" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+              <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">COMMERCIAL AVIATION INTELLIGENCE</span>
+            </div>
+
+            <h1 class="animate-enter animate-enter-delay-1 font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+              Predict Delays. Plan Smarter. Fly Better.
+            </h1>
+
+            <p class="animate-enter animate-enter-delay-2 font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              AeroPredict combines historical carrier schedules, airport congestion telemetry, and meteorological observations into an operational ML platform for forecasting flight delays and cancellations before departure.
+            </p>
+
+            <div class="animate-enter animate-enter-delay-3 flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+              <a href="#dashboard" data-route="dashboard" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary transition-all duration-state-change ease-state-change shadow-lg">
+                <i data-lucide="compass" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-lg">Explore Dashboard</span>
+              </a>
+
+              <a href="#how-it-works" data-scroll-target="how-it-works" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-surface-container/80 backdrop-blur-md border border-outline text-on-surface font-label text-label-lg hover:bg-surface-container-high hover:border-secondary/60 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary transition-all duration-state-change ease-state-change">
+                <i data-lucide="layers" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+                <span data-design-text-token="label-lg">How It Works</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Aviation Visual Frame -->
+          <div class="lg:col-span-6 animate-enter animate-enter-delay-2">
+            <div class="group relative rounded-xl overflow-hidden border border-outline/50 hover:border-secondary/50 bg-surface-container/80 backdrop-blur-xl shadow-2xl transition-colors duration-surface-enter">
+              <div class="relative overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCYOMF4QUFUaIS-qrdpw5m_JNPu0HSFIA1QEHnp1m3hSCKnw-KbH3iWytBQTwt9ZZC478QC8f9rMsEB_5_yBWO8IsxJEjIL25-v533aFhte2fiTfMZ2Ux7MyUbouzhWnjKw98cZGYj4SwTOko7rgfhUcDYOGDBJovj-ZqDEnRT0gIIzWPSUQiFi9mlDcXpHra7PH1tAqqDwozODYqrNWHNO0yNaPixFHOAYQRPoinVKDZOjPqsrAdJef6gB7dkMEeA" alt="High-precision commercial aviation great-circle flight corridors across North American hub airports" class="w-full h-64 sm:h-72 md:h-96 object-cover group-hover:scale-[1.02] transition-transform duration-surface-enter ease-surface-enter">
+                <svg viewBox="0 0 600 320" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                  <path d="M 110 190 Q 300 70 490 155" fill="none" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.75" class="flight-arc"></path>
+                  <circle cx="110" cy="190" r="4" fill="#38BDF8"></circle>
+                  <circle cx="490" cy="155" r="4" fill="#22C55E"></circle>
+                </svg>
+              </div>
+              <div class="p-gutter-md bg-surface-container-low/95 backdrop-blur-md border-t border-outline/40 flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <i data-lucide="navigation" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">JFK → LAX</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sample Corridor Telemetry</span>
+                </div>
+                <span data-component-id="badge-on-time" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md">
+                  <span class="w-1.5 h-1.5 rounded-full bg-on-time" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md">Model Ready</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Platform Capabilities -->
+      <section id="capabilities" class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl py-section md:py-20">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+          <div>
+            <h2 class="font-headline text-headline-lg text-on-surface mb-2" data-design-text-token="headline-lg">Platform Capabilities</h2>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose" data-design-text-token="body-lg">
+              Purpose-built modules for dispatchers, analysts, and travelers evaluating departure risk.
+            </p>
+          </div>
+          <a href="#predict" data-route="predict" class="group font-label text-label-lg text-secondary hover:underline inline-flex items-center gap-1.5 shrink-0">
+            <span data-design-text-token="label-lg">Open Delay Predictor</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-state-change" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="reveal-on-scroll h-full rounded-lg bg-surface-container/80 backdrop-blur-xl border border-outline/45 p-gutter-xl flex flex-col justify-between gap-gutter-md hover:-translate-y-1 hover:bg-surface-container-high/80 hover:border-secondary/50 transition-all duration-surface-enter shadow-lg">
+            <div>
+              <div class="flex items-center justify-between gap-gutter-sm mb-3">
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">ML Delay &amp; Cancellation Inference</h3>
+                <i data-lucide="cpu" class="w-5 h-5 text-secondary shrink-0" aria-hidden="true"></i>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Evaluate carrier, origin-destination corridor, scheduled departure window, and weather features through a single validated prediction endpoint.
+              </p>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">POST /api/predict</span>
+              <span class="font-label text-label-md text-secondary" data-design-text-token="label-md">Validated Schema</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="reveal-on-scroll h-full rounded-lg bg-surface-container/80 backdrop-blur-xl border border-outline/45 p-gutter-xl flex flex-col justify-between gap-gutter-md hover:-translate-y-1 hover:bg-surface-container-high/80 hover:border-secondary/50 transition-all duration-surface-enter shadow-lg">
+            <div>
+              <div class="flex items-center justify-between gap-gutter-sm mb-3">
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Airport Weather &amp; Corridor Risk</h3>
+                <i data-lucide="cloud-lightning" class="w-5 h-5 text-delayed shrink-0" aria-hidden="true"></i>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Monitor surface wind speed, visibility ceilings, precipitation, and temperature at major hubs alongside historical corridor delay distribution.
+              </p>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">GET /api/weather</span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">METAR &amp; Forecast</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="reveal-on-scroll h-full rounded-lg bg-surface-container/80 backdrop-blur-xl border border-outline/45 p-gutter-xl flex flex-col justify-between gap-gutter-md hover:-translate-y-1 hover:bg-surface-container-high/80 hover:border-secondary/50 transition-all duration-surface-enter shadow-lg">
+            <div>
+              <div class="flex items-center justify-between gap-gutter-sm mb-3">
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Flight Search &amp; Schedule Filtering</h3>
+                <i data-lucide="search" class="w-5 h-5 text-on-time shrink-0" aria-hidden="true"></i>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Query flights by IATA airport pair, carrier, departure date, or flight number with sortable operational status and duration breakdowns.
+              </p>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">GET /api/flights</span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Debounced Lookup</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="reveal-on-scroll h-full rounded-lg bg-surface-container/80 backdrop-blur-xl border border-outline/45 p-gutter-xl flex flex-col justify-between gap-gutter-md hover:-translate-y-1 hover:bg-surface-container-high/80 hover:border-secondary/50 transition-all duration-surface-enter shadow-lg">
+            <div>
+              <div class="flex items-center justify-between gap-gutter-sm mb-3">
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Prediction Audit &amp; Analytics</h3>
+                <i data-lucide="trending-up" class="w-5 h-5 text-secondary shrink-0" aria-hidden="true"></i>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Review past inference logs, carrier reliability curves, and airport congestion trends without mixing demonstration data with live telemetry.
+              </p>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">GET /api/analytics</span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Transparent Metrics</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- How Prediction Works -->
+      <section id="how-it-works" class="border-t border-outline/40 bg-surface-container-low/70">
+        <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl py-section md:py-20">
+          <div class="mb-gutter-xl">
+            <h2 class="font-headline text-headline-lg text-on-surface mb-2" data-design-text-token="headline-lg">How Prediction Works</h2>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose" data-design-text-token="body-lg">
+              Every prediction request passes through three deterministic validation and inference stages.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <div class="reveal-on-scroll rounded-lg bg-surface-container/80 backdrop-blur-xl border border-outline/45 p-gutter-xl flex flex-col gap-gutter-sm hover:-translate-y-1 hover:bg-surface-container-high/80 hover:border-secondary/50 transition-all duration-surface-enter shadow-lg">
+              <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">STAGE 1 · SCHEDULE TELEMETRY</span>
+              <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Flight &amp; Route Normalization</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Carrier code, origin/destination IATA pair, scheduled departure window, and route distance are validated against the backend model schema.
+              </p>
+            </div>
+
+            <div class="reveal-on-scroll rounded-lg bg-surface-container/80 backdrop-blur-xl border border-outline/45 p-gutter-xl flex flex-col gap-gutter-sm hover:-translate-y-1 hover:bg-surface-container-high/80 hover:border-secondary/50 transition-all duration-surface-enter shadow-lg">
+              <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">STAGE 2 · OPERATIONAL CONTEXT</span>
+              <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Weather &amp; Congestion Signals</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Supported meteorological features—wind speed, visibility, precipitation, and temperature—are aligned with temporal day-of-week patterns.
+              </p>
+            </div>
+
+            <div class="reveal-on-scroll rounded-lg bg-surface-container/80 backdrop-blur-xl border border-outline/45 p-gutter-xl flex flex-col gap-gutter-sm hover:-translate-y-1 hover:bg-surface-container-high/80 hover:border-secondary/50 transition-all duration-surface-enter shadow-lg">
+              <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">STAGE 3 · MODEL OUTPUT</span>
+              <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Classification &amp; Risk Breakdown</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Returns On Time, Delayed, or Cancelled status alongside delay estimate, confidence score, and contributing factors when provided by the API.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-outline/40 bg-surface-container-lowest">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <i data-lucide="plane-takeoff" class="w-5 h-5 text-primary" aria-hidden="true"></i>
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">AeroPredict</span>
+          <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">· Aviation Delay Intelligence</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#login" data-route="login" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Sign In</a>
+          <a href="#dashboard" data-route="dashboard" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Dashboard</a>
+          <a href="#predict" data-route="predict" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Predict Delay</a>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">API Contract v1.0</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Subtle Bottom-Left Creator Login Trigger (Landing View) -->
+    <button id="landing-creator-trigger" data-open-creator type="button" aria-haspopup="dialog" class="fixed bottom-4 left-4 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container/80 backdrop-blur-md border border-outline/50 text-on-surface-variant hover:text-on-surface hover:border-secondary/60 font-label text-label-md transition-colors duration-state-change shadow-md">
+      <i data-lucide="shield" class="w-3.5 h-3.5 text-secondary" aria-hidden="true"></i>
+      <span data-design-text-token="label-md">Creator Login</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEWS 3 & 4: PERSISTENT WORKSPACE SHELL (DASHBOARD + PREDICT DELAY)   -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-scrim/70 hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Persistent Desktop / Drawer Mobile Sidebar -->
+    <aside id="app-sidebar" aria-label="Main navigation" class="fixed inset-y-0 left-0 z-50 w-64 min-h-screen bg-surface-container-low/95 backdrop-blur-md border-r border-outline-variant flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter">
+      <div class="flex flex-col gap-gutter-lg p-gutter-md">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-2 py-1">
+          <a href="#landing" data-route="landing" class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">flight_takeoff</span>
+            </span>
+            <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">AeroPredict</span>
+          </a>
+          <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Primary Nav -->
+        <nav class="flex flex-col gap-1">
+          <a id="nav-overview" href="#dashboard" data-route="dashboard" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#dashboard" data-route="dashboard" data-scroll-target="flight-search" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+            <span data-design-text-token="label-lg">Flight Search</span>
+          </a>
+          <a id="nav-predict" href="#predict" data-route="predict" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">model_training</span>
+            <span data-design-text-token="label-lg">Predict Delay</span>
+          </a>
+          <a href="#dashboard" data-route="dashboard" data-scroll-target="weather-summary" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">cloud</span>
+            <span data-design-text-token="label-lg">Weather</span>
+          </a>
+          <a href="#dashboard" data-route="dashboard" data-scroll-target="popular-routes" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">alt_route</span>
+            <span data-design-text-token="label-lg">Flight Routes</span>
+          </a>
+          <a href="#dashboard" data-route="dashboard" data-scroll-target="recent-predictions" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg">Prediction History</span>
+          </a>
+          <a href="#dashboard" data-route="dashboard" data-scroll-target="delay-trends" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg">Analytics</span>
+          </a>
+          <a href="#settings" data-scroll-target="settings" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Lower Sidebar: Creator Login Tab + Prediction Server Card -->
+      <div id="settings" class="p-gutter-md border-t border-outline-variant flex flex-col gap-2">
+        <button data-open-creator type="button" aria-haspopup="dialog" class="w-full flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg text-left">
+          <span class="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">shield</span>
+          <span data-design-text-token="label-lg">Creator Login</span>
+        </button>
+
+        <div class="rounded bg-surface-container/75 border border-outline-variant p-3 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Prediction Server</span>
+            <span id="sidebar-api-status" class="font-mono text-mono-sm text-delayed" data-design-text-token="mono-sm">SAMPLE</span>
+          </div>
+          <p id="sidebar-api-desc" class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">
+            Sample telemetry active.
+          </p>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">POST /api/predict</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-surface/85 backdrop-blur-md border-b border-outline-variant px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="min-w-0">
+            <h1 id="shell-header-title" class="font-headline text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Flight Operations Overview</h1>
+            <p id="shell-header-subtitle" class="font-body text-label-md text-on-surface-variant hidden sm:block" data-design-text-token="label-md">Dec 6, 2026 · Sample Telemetry Mode</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span id="shell-mode-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-delayed/15 border border-delayed/40 text-delayed font-label text-label-md" data-design-text-token="label-md">
+            Sample Data
+          </span>
+
+          <button id="header-search-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search flights" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          </button>
+
+          <button type="button" aria-label="Notifications, 3 unread" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-primary text-on-primary font-mono text-mono-sm tabular-nums">
+              <span data-design-text-token="mono-sm">3</span>
+            </span>
+          </button>
+
+          <a href="#login" data-route="login" class="flex items-center gap-2 pl-2 border-l border-outline-variant hover:opacity-90 transition-opacity duration-state-change shrink-0 whitespace-nowrap">
+            <span class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center font-label text-label-md text-on-primary-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+            </span>
+            <span class="hidden xl:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">Sign In</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 3: MAIN DASHBOARD                                            -->
+      <!-- ================================================================= -->
+      <main id="view-dashboard" data-view="dashboard" class="flex-1 p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-xl">
+        <!-- 5 KPI Statistics Cards -->
+        <section aria-label="Flight statistics summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-2">
+            <header class="flex items-center justify-between gap-2">
+              <h2 class="font-title text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Total Flights</h2>
+              <span class="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">flight</span>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">1,284</p>
+              <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">24h sample schedule</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-2">
+            <header class="flex items-center justify-between gap-2">
+              <h2 class="font-title text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Flights On Time</h2>
+              <span class="material-symbols-outlined text-on-time text-title-lg" aria-hidden="true">check_circle</span>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">1,042</p>
+              <p class="font-body text-label-md text-on-time tabular-nums" data-design-text-token="label-md">81.2% on-time</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-2">
+            <header class="flex items-center justify-between gap-2">
+              <h2 class="font-title text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Delayed Flights</h2>
+              <span class="material-symbols-outlined text-delayed text-title-lg" aria-hidden="true">schedule</span>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">214</p>
+              <p class="font-body text-label-md text-delayed tabular-nums" data-design-text-token="label-md">16.7% delayed</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-2">
+            <header class="flex items-center justify-between gap-2">
+              <h2 class="font-title text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Cancelled Flights</h2>
+              <span class="material-symbols-outlined text-cancelled text-title-lg" aria-hidden="true">cancel</span>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">28</p>
+              <p class="font-body text-label-md text-on-error-container tabular-nums" data-design-text-token="label-md">2.1% cancelled</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-2">
+            <header class="flex items-center justify-between gap-2">
+              <h2 class="font-title text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Average Delay</h2>
+              <span class="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">timelapse</span>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">18 min</p>
+              <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Across delayed legs</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Flight Overview Chart + Weather & Predictor CTA -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <article id="delay-trends" class="lg:col-span-8 rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Flight Overview (Sample 7-Day Volume)</h2>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Hourly &amp; daily distribution of on-time, delayed, and cancelled departures</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-on-time" aria-hidden="true"></span> On Time
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-delayed" aria-hidden="true"></span> Delayed
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-cancelled" aria-hidden="true"></span> Cancelled
+                </span>
+              </div>
+            </header>
+
+            <div id="overview-chart-wrap" class="relative w-full overflow-x-auto">
+              <svg viewBox="0 0 680 220" class="w-full h-56" role="img" aria-label="Sample 7-day flight volume chart">
+                <g stroke="#1E293B" stroke-width="1">
+                  <line x1="40" y1="30" x2="660" y2="30"></line>
+                  <line x1="40" y1="80" x2="660" y2="80"></line>
+                  <line x1="40" y1="130" x2="660" y2="130"></line>
+                  <line x1="40" y1="180" x2="660" y2="180"></line>
+                </g>
+                <g fill="#94A3B8" font-family="Source Code Pro, monospace" font-size="11">
+                  <text x="8" y="34">1500</text>
+                  <text x="8" y="84">1000</text>
+                  <text x="14" y="134">500</text>
+                  <text x="26" y="184">0</text>
+                </g>
+                <g id="chart-bars"></g>
+              </svg>
+              <div id="chart-tooltip" class="hidden absolute z-20 pointer-events-none rounded bg-surface-container-lowest border border-outline px-3 py-2 shadow-lg">
+                <p id="tooltip-day" class="font-mono text-mono-sm text-on-surface"></p>
+                <p id="tooltip-stats" class="font-body text-label-md text-on-surface-variant tabular-nums"></p>
+              </div>
+            </div>
+          </article>
+
+          <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+            <article id="weather-summary" class="rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-2">
+                <h2 class="font-title text-title-md text-on-surface whitespace-nowrap" data-design-text-token="title-md">Hub Weather Summary</h2>
+                <span class="font-mono text-mono-sm text-on-surface-variant shrink-0" data-design-text-token="mono-sm">SAMPLE</span>
+              </header>
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between py-2 border-b border-outline-variant">
+                  <div>
+                    <p class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">JFK · New York</p>
+                    <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Wind 14 kt · Vis 10 mi</p>
+                  </div>
+                  <span class="font-mono text-mono-md text-on-time tabular-nums" data-design-text-token="mono-md">44°F</span>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-outline-variant">
+                  <div>
+                    <p class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">ORD · Chicago</p>
+                    <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Crosswind 22 kt · Light Snow</p>
+                  </div>
+                  <span class="font-mono text-mono-md text-delayed tabular-nums" data-design-text-token="mono-md">29°F</span>
+                </div>
+                <div class="flex items-center justify-between py-2">
+                  <div>
+                    <p class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">LAX · Los Angeles</p>
+                    <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Clear · Wind 6 kt</p>
+                  </div>
+                  <span class="font-mono text-mono-md text-on-time tabular-nums" data-design-text-token="mono-md">66°F</span>
+                </div>
+              </div>
+            </article>
+
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-md flex-1">
+              <header class="flex flex-col gap-1">
+                <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Run Flight Prediction</h2>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Score an upcoming departure for delay or cancellation risk.</p>
+              </header>
+              <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-end">
+                <a href="#predict" data-route="predict" class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Predict Flight Status</span>
+                </a>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <!-- Recent Flights Table -->
+        <section id="flight-search" class="flex flex-col gap-gutter-md">
+          <div id="creator-update-banner" class="hidden rounded-lg bg-surface-container/85 backdrop-blur-md border border-secondary/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2" role="status">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-secondary text-title-md" aria-hidden="true">campaign</span>
+              <p class="font-body text-body-md text-on-surface">
+                <strong class="font-label text-secondary">Live Schedule Update:</strong>
+                <span id="creator-update-text">Updated by AeroPredict Operations.</span>
+              </p>
+            </div>
+            <span id="creator-update-time" class="font-mono text-mono-sm text-secondary"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Recent Flights (Sample Schedule)</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Scheduled departures and estimated arrival status</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <label class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">search</span>
+                <input id="flight-search-input" type="search" placeholder="Filter flight, airline, route..." aria-label="Filter recent flights" class="w-60 rounded bg-surface-container-lowest border border-outline pl-9 pr-3 py-1.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+              </label>
+              <span id="recent-flights-count" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Showing 5 sample flights</span>
+            </div>
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant bg-surface-container-low/80">
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Flight</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Airline</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Route</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Scheduled Dep</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Est. Arrival</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Status</span></th>
+                </tr>
+              </thead>
+              <tbody id="recent-flights-tbody" class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap"><span data-design-text-token="mono-md">UA 418</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap"><span data-design-text-token="body-md">United Airlines</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-md">JFK → LAX</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">08:40 EST</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">11:52 PST</span></td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-component-id="badge-on-time" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-on-time" aria-hidden="true"></span>
+                      <span data-design-text-token="label-md">On Time</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap"><span data-design-text-token="mono-md">AA 1204</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap"><span data-design-text-token="body-md">American Airlines</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-md">ORD → SFO</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">09:15 CST</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-delayed tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">12:10 PST (+32m)</span></td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-component-id="badge-delayed" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-delayed/15 border border-delayed/40 text-delayed font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-delayed" aria-hidden="true"></span>
+                      <span data-design-text-token="label-md">Delayed</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap"><span data-design-text-token="mono-md">DL 882</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap"><span data-design-text-token="body-md">Delta Air Lines</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-md">ATL → BOS</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">10:05 EST</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">12:38 EST</span></td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-component-id="badge-boarding" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-boarding/15 border border-boarding/40 text-boarding font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-boarding" aria-hidden="true"></span>
+                      <span data-design-text-token="label-md">Boarding</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap"><span data-design-text-token="mono-md">WN 2491</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap"><span data-design-text-token="body-md">Southwest Airlines</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-md">DEN → ORD</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">11:20 MST</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-error-container tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">—</span></td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-component-id="badge-cancelled" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-cancelled/20 border border-cancelled/50 text-on-error-container font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-cancelled" aria-hidden="true"></span>
+                      <span data-design-text-token="label-md">Cancelled</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap"><span data-design-text-token="mono-md">B6 615</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap"><span data-design-text-token="body-md">JetBlue Airways</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-md">BOS → MIA</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">12:30 EST</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">15:54 EST</span></td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-component-id="badge-on-time" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-on-time" aria-hidden="true"></span>
+                      <span data-design-text-token="label-md">On Time</span>
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Popular Routes & Recent Predictions -->
+        <section id="popular-routes" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+          <article class="rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Popular Routes (Sample)</h2>
+              <span class="font-label text-label-md text-secondary" data-design-text-token="label-md">4 corridors</span>
+            </header>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-md text-on-surface">JFK → LAX</span>
+                  <span class="font-label text-label-md text-on-time">86% OT</span>
+                </div>
+                <span class="font-body text-label-md text-on-surface-variant">2,475 mi · 42 flights</span>
+              </div>
+              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-md text-on-surface">ORD → SFO</span>
+                  <span class="font-label text-label-md text-delayed">71% OT</span>
+                </div>
+                <span class="font-body text-label-md text-on-surface-variant">1,846 mi · 31 flights</span>
+              </div>
+              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-md text-on-surface">ATL → MCO</span>
+                  <span class="font-label text-label-md text-on-time">89% OT</span>
+                </div>
+                <span class="font-body text-label-md text-on-surface-variant">404 mi · 54 flights</span>
+              </div>
+              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-md text-on-surface">DEN → ORD</span>
+                  <span class="font-label text-label-md text-delayed">74% OT</span>
+                </div>
+                <span class="font-body text-label-md text-on-surface-variant">888 mi · 28 flights</span>
+              </div>
+            </div>
+          </article>
+
+          <article id="recent-predictions" class="rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Recent Predictions</h2>
+              <a href="#predict" data-route="predict" class="font-label text-label-md text-secondary hover:underline">New Prediction</a>
+            </header>
+            <div class="flex flex-col divide-y divide-outline-variant">
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-mono text-mono-md text-on-surface">UA 418 · JFK → LAX</p>
+                  <p class="font-body text-label-md text-on-surface-variant">Sample inference · Dec 5, 08:12</p>
+                </div>
+                <span class="font-label text-label-md text-on-time">On Time</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-mono text-mono-md text-on-surface">AA 1204 · ORD → SFO</p>
+                  <p class="font-body text-label-md text-on-surface-variant">Sample inference · Dec 5, 07:48</p>
+                </div>
+                <span class="font-label text-label-md text-delayed">Delayed (~25m)</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-mono text-mono-md text-on-surface">WN 2491 · DEN → ORD</p>
+                  <p class="font-body text-label-md text-on-surface-variant">Sample inference · Dec 5, 06:55</p>
+                </div>
+                <span class="font-label text-label-md text-on-error-container">High Cancel Risk</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 4: PREDICT DELAY                                             -->
+      <!-- ================================================================= -->
+      <main id="view-predict" data-view="predict" class="hidden flex-1 p-gutter-xl max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left Column: Grouped Prediction Form -->
+        <section class="lg:col-span-7 rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl">
+          <form id="predict-form" class="flex flex-col gap-gutter-xl" novalidate>
+            <!-- Group 1: Flight Information -->
+            <fieldset class="flex flex-col gap-gutter-md">
+              <legend class="font-headline text-headline-md text-on-surface mb-1" data-design-text-token="headline-md">Flight Information</legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Airline</span>
+                  <select name="airline" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                    <option value="UA">United Airlines (UA)</option>
+                    <option value="AA">American Airlines (AA)</option>
+                    <option value="DL">Delta Air Lines (DL)</option>
+                    <option value="WN">Southwest Airlines (WN)</option>
+                    <option value="B6">JetBlue Airways (B6)</option>
+                  </select>
+                </label>
+
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Flight number</span>
+                  <input name="flight_number" type="text" value="UA 418" placeholder="e.g. UA 418" required class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </label>
+
+                <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Origin airport</span>
+                  <div class="relative flex items-center">
+                    <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-title-lg pointer-events-none" aria-hidden="true">flight_takeoff</span>
+                    <input name="origin" type="text" value="JFK" maxlength="3" placeholder="JFK" required class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-3.5 py-2.5 font-mono text-mono-md text-on-surface uppercase focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                  </div>
+                </label>
+
+                <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Destination airport</span>
+                  <div class="relative flex items-center">
+                    <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-title-lg pointer-events-none" aria-hidden="true">flight_land</span>
+                    <input name="destination" type="text" value="LAX" maxlength="3" placeholder="LAX" required class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-3.5 py-2.5 font-mono text-mono-md text-on-surface uppercase focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                  </div>
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Scheduled departure date</span>
+                  <input name="departure_date" type="date" value="2026-12-06" required class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </label>
+
+                <div class="grid grid-cols-2 gap-gutter-sm">
+                  <label class="flex flex-col gap-1.5">
+                    <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Dep time</span>
+                    <input name="departure_time" type="time" value="08:40" required class="w-full rounded bg-surface-container-lowest border border-outline px-3 py-2.5 font-mono text-mono-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                  </label>
+                  <label class="flex flex-col gap-1.5">
+                    <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Arr time</span>
+                    <input name="arrival_time" type="time" value="11:52" required class="w-full rounded bg-surface-container-lowest border border-outline px-3 py-2.5 font-mono text-mono-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Group 2: Operational Information -->
+            <fieldset class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant">
+              <legend class="font-title text-title-lg text-on-surface mb-1" data-design-text-token="title-lg">Operational Parameters</legend>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Distance (mi)</span>
+                  <input name="distance" type="number" value="2475" min="1" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface tabular-nums focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Day of week</span>
+                  <select name="day_of_week" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                    <option value="7">Sunday</option>
+                    <option value="1">Monday</option>
+                    <option value="2">Tuesday</option>
+                    <option value="3">Wednesday</option>
+                    <option value="4">Thursday</option>
+                    <option value="5">Friday</option>
+                    <option value="6">Saturday</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Prior leg delay (min)</span>
+                  <input name="previous_delay" type="number" value="0" min="0" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface tabular-nums focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Group 3: Weather Information -->
+            <fieldset class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <legend class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Weather Features (Optional)</legend>
+                <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Sent when provided by user</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Temperature (°F)</span>
+                  <input name="temperature" type="number" placeholder="44" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface tabular-nums focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Wind speed (kt)</span>
+                  <input name="wind_speed" type="number" placeholder="14" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface tabular-nums focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Visibility (mi)</span>
+                  <input name="visibility" type="number" placeholder="10" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface tabular-nums focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Submit Action -->
+            <div class="pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant">
+              <span id="form-feedback" class="font-body text-body-md text-on-surface-variant" role="status">Ready to query prediction endpoint.</span>
+              <button id="predict-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+                <span data-design-text-token="label-lg">Predict Flight Status</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right Column: Prediction Result Panel -->
+        <aside aria-label="Prediction output" class="lg:col-span-5 flex flex-col gap-gutter-lg">
+          <article class="rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between gap-2 pb-gutter-md border-b border-outline-variant">
+              <div>
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Prediction Result</h2>
+                <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Live ML output or explicit unavailability</p>
+              </div>
+              <span id="result-badge" data-component-id="badge-unknown" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-unknown/15 border border-unknown/40 text-unknown font-label text-label-md shrink-0 whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-unknown" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">Awaiting Query</span>
+              </span>
+            </header>
+
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+                <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Predicted Status</dt>
+                <dd id="res-status" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Not available</dd>
+              </div>
+              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+                <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Estimated Delay</dt>
+                <dd id="res-delay" class="font-mono text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Not available</dd>
+              </div>
+              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+                <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Confidence Score</dt>
+                <dd id="res-confidence" class="font-mono text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Not available</dd>
+              </div>
+              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+                <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Risk Classification</dt>
+                <dd id="res-risk" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Not available</dd>
+              </div>
+            </dl>
+
+            <div class="flex flex-col gap-2">
+              <h3 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Contributing Factors</h3>
+              <p id="res-factors" class="font-body text-body-md text-on-surface-variant rounded bg-surface-container-low border border-outline-variant p-3.5" data-design-text-token="body-md">
+                Not available — connect the backend ML service (<span class="font-mono">POST /api/predict</span>) to display model-returned feature attributions.
+              </p>
+            </div>
+
+            <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Prediction timestamp</span>
+              <span id="res-timestamp" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">—</span>
+            </footer>
+          </article>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SHARED CREATOR LOGIN MODAL & LOADING OVERLAY                          -->
+  <!-- ===================================================================== -->
+  <div id="creator-login-modal" role="dialog" aria-modal="true" aria-labelledby="creator-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center p-gutter-md bg-scrim/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-xl bg-surface-container/95 backdrop-blur-xl border border-outline/60 p-gutter-xl shadow-2xl flex flex-col gap-gutter-lg">
+      <header class="flex items-start justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary/20 border border-primary/40 text-secondary">
+            <i data-lucide="lock" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <div>
+            <h2 id="creator-modal-title" class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Creator Access</h2>
+            <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Authorized AeroPredict administrators only</p>
+          </div>
+        </div>
+        <button id="creator-modal-close" type="button" aria-label="Close login modal" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+          <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <form id="creator-login-form" class="flex flex-col gap-gutter-md" novalidate>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Creator Email ID</span>
+          <input id="creator-email" name="email" type="email" autocomplete="username" required placeholder="creator@aeropredict.internal" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</span>
+          <div class="relative flex items-center">
+            <input id="creator-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter creator password" class="w-full rounded bg-surface-container-lowest border border-outline pl-3.5 pr-11 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+            <button id="toggle-password-btn" type="button" aria-label="Show password" class="absolute right-2.5 inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-on-surface">
+              <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+          </div>
+        </label>
+
+        <p id="creator-login-error" role="alert" class="hidden rounded bg-cancelled/20 border border-cancelled/50 px-3 py-2 font-body text-label-md text-on-error-container"></p>
+
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+          <button id="creator-modal-cancel" type="button" class="px-4 py-2 rounded bg-surface-container-low border border-outline text-on-surface font-label text-label-lg hover:bg-surface-container-high">
+            <span data-design-text-token="label-lg">Cancel</span>
+          </button>
+          <button id="creator-login-submit" type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container">
+            <span data-design-text-token="label-lg">Login</span>
+          </button>
+        </div>
+      </form>
+
+      <p class="font-body text-label-md text-on-surface-variant border-t border-outline-variant pt-3">
+        No public sign-up. Session verified via <span class="font-mono">POST /api/admin/auth/login</span> (HTTP-only cookie).
+      </p>
+    </div>
+  </div>
+
+  <div id="page-transition-loader" class="hidden fixed inset-0 z-50 bg-surface/80 backdrop-blur-xl flex items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-none" aria-hidden="true">
+    <div class="rounded-xl bg-surface-container/90 border border-outline/60 px-8 py-6 shadow-2xl flex flex-col items-center gap-4">
+      <div class="relative w-12 h-12 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full border-2 border-outline/40 border-t-secondary animate-spin"></div>
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-secondary" fill="currentColor" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"></path>
+        </svg>
+      </div>
+      <div class="text-center">
+        <p class="font-headline text-title-md text-on-surface">AeroPredict</p>
+        <p id="page-transition-status" class="font-mono text-mono-sm text-secondary mt-0.5">Loading flight deck...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="aeropredict_flight_intelligence_platform/shared/app.js"></script>
 </body>
 </html>
