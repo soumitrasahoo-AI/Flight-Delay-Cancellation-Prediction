@@ -3,110 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In or Create Account — AeroPredict</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'primary': '#2563EB',
-        'on-primary': '#F8FAFC',
-        'primary-container': '#1D4ED8',
-        'on-primary-container': '#EFF6FF',
-        'secondary': '#38BDF8',
-        'on-secondary': '#071426',
-        'secondary-container': '#0C4A6E',
-        'on-secondary-container': '#E0F2FE',
-        'background': '#071426',
-        'on-background': '#F8FAFC',
-        'surface': '#071426',
-        'surface-container-lowest': '#040D1A',
-        'surface-container-low': '#0B1B32',
-        'surface-container': '#0F223D',
-        'surface-container-high': '#162C4D',
-        'surface-container-highest': '#1E375C',
-        'on-surface': '#F8FAFC',
-        'on-surface-variant': '#94A3B8',
-        'outline': '#334155',
-        'outline-variant': '#1E293B',
-        'on-time': '#22C55E',
-        'on-on-time': '#052E16',
-        'delayed': '#F59E0B',
-        'on-delayed': '#071426',
-        'cancelled': '#EF4444',
-        'on-cancelled': '#071426',
-        'boarding': '#38BDF8',
-        'on-boarding': '#071426',
-        'unknown': '#94A3B8',
-        'on-unknown': '#071426',
-        'error': '#EF4444',
-        'on-error': '#071426',
-        'error-container': '#450A0A',
-        'on-error-container': '#FEE2E2',
-        'shadow': '#020813',
-        'scrim': '#020813',
-      },
-      borderRadius: {
-        'sm': '4px',
-        'DEFAULT': '8px',
-        'md': '10px',
-        'lg': '12px',
-        'xl': '16px',
-        'full': '9999px',
-      },
-      spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '16px',
-        'gutter-lg': '20px',
-        'gutter-xl': '24px',
-        'section': '32px',
-        'page-margin': '24px',
-      },
-      fontFamily: {
-        'display': ['"Wix Madefor Display"', 'sans-serif'],
-        'headline': ['"Wix Madefor Display"', 'sans-serif'],
-        'title': ['"Instrument Sans"', 'sans-serif'],
-        'body': ['"Instrument Sans"', 'sans-serif'],
-        'label': ['"Instrument Sans"', 'sans-serif'],
-        'mono': ['"Source Code Pro"', 'monospace'],
-      },
-      fontSize: {
-        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.96px', fontWeight: '700' }],
-        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
-        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.45px', fontWeight: '600' }],
-        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.22px', fontWeight: '600' }],
-        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
-        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
-        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
-        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
-        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
-        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
-      },
-      transitionDuration: {
-        'state-change': '120ms',
-        'surface-enter': '220ms',
-        'surface-exit': '150ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-        'surface-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
+  <script src="../shared/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;family=Wix+Madefor+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <style>
@@ -119,9 +16,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <!-- Top Back Link -->
   <header class="max-w-md w-full mx-auto flex items-center justify-between pt-2">
-    <a href="../landing/AeroPredictLanding.html" class="inline-flex items-center gap-2 font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
-      <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
-      <span data-design-text-token="label-lg">Back to AeroPredict</span>
+    <a href="../02_landing/index.html" class="inline-flex items-center gap-2 font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+      <i data-lucide="compass" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+      <span data-design-text-token="label-lg">Explore AeroPredict</span>
     </a>
     <div class="flex items-center gap-2">
       <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-primary text-on-primary">
@@ -222,17 +119,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </section>
   </main>
 
-  <footer class="max-w-md w-full mx-auto text-center pb-2">
+  <footer class="max-w-md w-full mx-auto text-center pb-2 flex flex-col gap-2">
     <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">
       Standard user account · Verified via <span class="font-mono">/api/auth/login</span> &amp; <span class="font-mono">/api/auth/register</span>
     </p>
+    <nav aria-label="Quick page links" class="flex items-center justify-center gap-gutter-md font-label text-label-md text-on-surface-variant">
+      <a href="../02_landing/index.html" class="text-secondary hover:underline">2. Landing</a>
+      <span aria-hidden="true">·</span>
+      <a href="../03_dashboard/index.html" class="hover:text-on-surface hover:underline">3. Dashboard</a>
+      <span aria-hidden="true">·</span>
+      <a href="../04_predict/index.html" class="hover:text-on-surface hover:underline">4. Predict Delay</a>
+    </nav>
   </footer>
 
-  <script>
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+  <!-- Tinted Page Transition & Server Connection Loading Overlay -->
+  <div id="page-transition-loader" class="hidden fixed inset-0 z-50 bg-surface/80 backdrop-blur-xl flex items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-none" aria-hidden="true">
+    <div class="rounded-xl bg-surface-container/90 border border-outline/60 px-8 py-6 shadow-2xl flex flex-col items-center gap-4">
+      <div class="relative w-12 h-12 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full border-2 border-outline/40 border-t-secondary animate-spin"></div>
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-secondary" fill="currentColor" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"></path>
+        </svg>
+      </div>
+      <div class="text-center">
+        <p class="font-headline text-title-md text-on-surface">AeroPredict</p>
+        <p id="page-transition-status" class="font-mono text-mono-sm text-secondary mt-0.5">Loading flight deck...</p>
+      </div>
+    </div>
+  </div>
 
+  <script src="../shared/app.js"></script>
+  <script>
     // Tab switcher
     (function () {
       var btnLogin = document.getElementById('tab-btn-login');
@@ -288,7 +205,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         btn.disabled = true;
         btn.textContent = 'Verifying...';
-        fetch('http://127.0.0.1:8000/api/auth/login', {
+        fetch((window.AEROPREDICT_API_BASE || 'http://127.0.0.1:8000') + '/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
@@ -297,7 +214,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         .then(function (r) {
           if (r.status === 401) throw new Error('Incorrect email or password.');
           if (!r.ok) throw new Error('Authentication server unavailable.');
-          window.location.href = '../dashboard/AeroPredictDashboard.html';
+          if (window.aeroNavigate) { window.aeroNavigate('../02_landing/index.html'); } else { window.location.href = '../02_landing/index.html'; }
         })
         .catch(function (ex) {
           err.textContent = ex.message || 'Authentication server unavailable. Start backend /api/auth/login.';
@@ -334,7 +251,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         btn.disabled = true;
         btn.textContent = 'Creating account...';
-        fetch('http://127.0.0.1:8000/api/auth/register', {
+        fetch((window.AEROPREDICT_API_BASE || 'http://127.0.0.1:8000') + '/api/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
@@ -346,7 +263,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return r.json();
         })
         .then(function () {
-          if (window.aeroNavigate) { window.aeroNavigate('../dashboard/AeroPredictDashboard.html'); } else { window.location.href = '../dashboard/AeroPredictDashboard.html'; }
+          if (window.aeroNavigate) { window.aeroNavigate('../02_landing/index.html'); } else { window.location.href = '../02_landing/index.html'; }
         })
         .catch(function (ex) {
           fb.textContent = ex.message || 'Registration server unavailable. Start backend /api/auth/register.';
@@ -356,76 +273,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           btn.disabled = false;
           btn.textContent = 'Create Account & Sign In';
         });
-      });
-    })();
-  </script>
-
-  <!-- Tinted Page Transition & Server Connection Loading Overlay -->
-  <div id="page-transition-loader" class="hidden fixed inset-0 z-50 bg-surface/80 backdrop-blur-xl flex items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-none" aria-hidden="true">
-    <div class="rounded-xl bg-surface-container/90 border border-outline/60 px-8 py-6 shadow-2xl flex flex-col items-center gap-4">
-      <div class="relative w-12 h-12 flex items-center justify-center">
-        <div class="absolute inset-0 rounded-full border-2 border-outline/40 border-t-secondary animate-spin"></div>
-        <svg viewBox="0 0 24 24" class="w-5 h-5 text-secondary" fill="currentColor" aria-hidden="true">
-          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"></path>
-        </svg>
-      </div>
-      <div class="text-center">
-        <p class="font-headline text-title-md text-on-surface">AeroPredict</p>
-        <p id="page-transition-status" class="font-mono text-mono-sm text-secondary mt-0.5">Loading flight deck...</p>
-      </div>
-    </div>
-  </div>
-  <script>
-    (function () {
-      var loader = document.getElementById('page-transition-loader');
-      var statusEl = document.getElementById('page-transition-status');
-      var activeRequests = 0;
-      function showLoader(msg) {
-        if (!loader) return;
-        if (statusEl && msg) statusEl.textContent = msg;
-        loader.classList.remove('hidden', 'pointer-events-none');
-        requestAnimationFrame(function () {
-          loader.classList.remove('opacity-0');
-          loader.classList.add('opacity-100');
-        });
-      }
-      function hideLoader() {
-        if (!loader) return;
-        loader.classList.add('hidden', 'opacity-0', 'pointer-events-none');
-        loader.classList.remove('opacity-100');
-      }
-      window.aeroLoader = { show: showLoader, hide: hideLoader };
-      window.aeroNavigate = function (url) {
-        showLoader('Loading flight deck...');
-        setTimeout(function () { window.location.href = url; }, 260);
-      };
-      if (window.fetch) {
-        var origFetch = window.fetch.bind(window);
-        window.fetch = function (input, init) {
-          var url = typeof input === 'string' ? input : (input && input.url) || '';
-          var isServerCall = url.indexOf('/api/') !== -1 || url.indexOf('127.0.0.1:8000') !== -1;
-          if (!isServerCall) return origFetch(input, init);
-          activeRequests += 1;
-          showLoader('Connecting to server...');
-          return origFetch(input, init).finally(function () {
-            activeRequests = Math.max(0, activeRequests - 1);
-            if (activeRequests === 0) hideLoader();
-          });
-        };
-      }
-      window.addEventListener('pageshow', function () {
-        activeRequests = 0;
-        hideLoader();
-      });
-      document.addEventListener('click', function (e) {
-        var link = e.target.closest('a[href]');
-        if (!link) return;
-        var href = link.getAttribute('href');
-        if (!href || href.startsWith('#') || link.target === '_blank' || link.hasAttribute('download')) return;
-        if (href.indexOf('.html') !== -1) {
-          e.preventDefault();
-          window.aeroNavigate(href);
-        }
       });
     })();
   </script>

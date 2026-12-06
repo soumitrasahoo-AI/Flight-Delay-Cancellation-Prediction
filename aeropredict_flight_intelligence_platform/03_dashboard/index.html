@@ -3,110 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Overview — AeroPredict</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'primary': '#2563EB',
-        'on-primary': '#F8FAFC',
-        'primary-container': '#1D4ED8',
-        'on-primary-container': '#EFF6FF',
-        'secondary': '#38BDF8',
-        'on-secondary': '#071426',
-        'secondary-container': '#0C4A6E',
-        'on-secondary-container': '#E0F2FE',
-        'background': '#071426',
-        'on-background': '#F8FAFC',
-        'surface': '#071426',
-        'surface-container-lowest': '#040D1A',
-        'surface-container-low': '#0B1B32',
-        'surface-container': '#0F223D',
-        'surface-container-high': '#162C4D',
-        'surface-container-highest': '#1E375C',
-        'on-surface': '#F8FAFC',
-        'on-surface-variant': '#94A3B8',
-        'outline': '#334155',
-        'outline-variant': '#1E293B',
-        'on-time': '#22C55E',
-        'on-on-time': '#052E16',
-        'delayed': '#F59E0B',
-        'on-delayed': '#071426',
-        'cancelled': '#EF4444',
-        'on-cancelled': '#071426',
-        'boarding': '#38BDF8',
-        'on-boarding': '#071426',
-        'unknown': '#94A3B8',
-        'on-unknown': '#071426',
-        'error': '#EF4444',
-        'on-error': '#071426',
-        'error-container': '#450A0A',
-        'on-error-container': '#FEE2E2',
-        'shadow': '#020813',
-        'scrim': '#020813',
-      },
-      borderRadius: {
-        'sm': '4px',
-        'DEFAULT': '8px',
-        'md': '10px',
-        'lg': '12px',
-        'xl': '16px',
-        'full': '9999px',
-      },
-      spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '16px',
-        'gutter-lg': '20px',
-        'gutter-xl': '24px',
-        'section': '32px',
-        'page-margin': '24px',
-      },
-      fontFamily: {
-        'display': ['"Wix Madefor Display"', 'sans-serif'],
-        'headline': ['"Wix Madefor Display"', 'sans-serif'],
-        'title': ['"Instrument Sans"', 'sans-serif'],
-        'body': ['"Instrument Sans"', 'sans-serif'],
-        'label': ['"Instrument Sans"', 'sans-serif'],
-        'mono': ['"Source Code Pro"', 'monospace'],
-      },
-      fontSize: {
-        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.96px', fontWeight: '700' }],
-        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
-        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.45px', fontWeight: '600' }],
-        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.22px', fontWeight: '600' }],
-        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
-        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
-        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
-        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
-        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
-        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
-      },
-      transitionDuration: {
-        'state-change': '120ms',
-        'surface-enter': '220ms',
-        'surface-exit': '150ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-        'surface-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
+  <script src="../shared/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;family=Wix+Madefor+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
@@ -126,7 +23,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="flex flex-col gap-gutter-lg p-gutter-md">
       <!-- Brand Header -->
       <div class="flex items-center justify-between px-2 py-1">
-        <a href="../landing/AeroPredictLanding.html" class="flex items-center gap-gutter-sm">
+        <a href="../02_landing/index.html" class="flex items-center gap-gutter-sm">
           <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">flight_takeoff</span>
           </span>
@@ -139,7 +36,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Primary Nav -->
       <nav class="flex flex-col gap-1">
-        <a href="AeroPredictDashboard.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg">
+        <a href="index.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg">
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
           <span data-design-text-token="label-lg">Overview</span>
         </a>
@@ -147,7 +44,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
           <span data-design-text-token="label-lg">Flight Search</span>
         </a>
-        <a href="../predict/FlightDelayPrediction.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+        <a href="../04_predict/index.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">model_training</span>
           <span data-design-text-token="label-lg">Predict Delay</span>
         </a>
@@ -175,11 +72,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- Lower Sidebar: Creator Login Tab + Prediction Server Card -->
-    <div class="p-gutter-md border-t border-outline-variant flex flex-col gap-2">
-      <a href="../admin/CreatorLogin.html" class="w-full flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg text-left">
+    <div id="settings" class="p-gutter-md border-t border-outline-variant flex flex-col gap-2">
+      <button id="creator-login-trigger" type="button" aria-haspopup="dialog" class="w-full flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg text-left">
         <span class="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">shield</span>
         <span data-design-text-token="label-lg">Creator Login</span>
-      </a>
+      </button>
 
       <!-- Backend Connection Card -->
       <div class="rounded bg-surface-container/75 border border-outline-variant p-3 flex flex-col gap-1.5">
@@ -215,7 +112,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </span>
 
         <!-- COMPONENT: button-icon -->
-        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search flights" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+        <button id="header-search-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search flights" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
         </button>
 
@@ -228,7 +125,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </button>
 
         <!-- User Sign In / Account -->
-        <a href="../auth/UserAuth.html" class="flex items-center gap-2 pl-2 border-l border-outline-variant hover:opacity-90 transition-opacity duration-state-change shrink-0 whitespace-nowrap">
+        <a href="../01_login/index.html" class="flex items-center gap-2 pl-2 border-l border-outline-variant hover:opacity-90 transition-opacity duration-state-change shrink-0 whitespace-nowrap">
           <span class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center font-label text-label-md text-on-primary-container">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
           </span>
@@ -306,7 +203,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Flight Overview Chart + Weather & Predictor CTA -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
         <!-- Flight Overview Chart -->
-        <article class="lg:col-span-8 rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+        <article id="delay-trends" class="lg:col-span-8 rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
           <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
             <div>
               <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Flight Overview (Sample 7-Day Volume)</h2>
@@ -388,7 +285,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Score an upcoming departure for delay or cancellation risk.</p>
             </header>
             <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-end">
-              <a href="../predict/FlightDelayPrediction.html" class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+              <a href="../04_predict/index.html" class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
                 <span data-design-text-token="label-lg">Predict Flight Status</span>
               </a>
             </footer>
@@ -397,7 +294,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- Recent Flights Table -->
-      <section class="flex flex-col gap-gutter-md">
+      <section id="flight-search" class="flex flex-col gap-gutter-md">
         <div id="creator-update-banner" class="hidden rounded-lg bg-surface-container/85 backdrop-blur-md border border-secondary/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2" role="status">
           <div class="flex items-center gap-2.5">
             <span class="material-symbols-outlined text-secondary text-title-md" aria-hidden="true">campaign</span>
@@ -414,7 +311,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Recent Flights (Sample Schedule)</h2>
             <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Scheduled departures and estimated arrival status</p>
           </div>
-          <span id="recent-flights-count" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Showing 5 sample flights</span>
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <label class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">search</span>
+              <input id="flight-search-input" type="search" placeholder="Filter flight, airline, route..." aria-label="Filter recent flights" class="w-60 rounded bg-surface-container-lowest border border-outline pl-9 pr-3 py-1.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+            </label>
+            <span id="recent-flights-count" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Showing 5 sample flights</span>
+          </div>
         </div>
 
         <!-- COMPONENT: table-standard -->
@@ -543,7 +446,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <article id="recent-predictions" class="rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
           <header class="flex items-center justify-between">
             <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Recent Predictions</h2>
-            <a href="../predict/FlightDelayPrediction.html" class="font-label text-label-md text-secondary hover:underline">New Prediction</a>
+            <a href="../04_predict/index.html" class="font-label text-label-md text-secondary hover:underline">New Prediction</a>
           </header>
           <div class="flex flex-col divide-y divide-outline-variant">
             <div class="py-2.5 flex items-center justify-between gap-2">
@@ -574,26 +477,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    // Mobile sidebar drawer toggle
-    (function () {
-      var sidebar = document.getElementById('app-sidebar');
-      var backdrop = document.getElementById('sidebar-backdrop');
-      var openBtn = document.getElementById('open-sidebar-btn');
-      var closeBtn = document.getElementById('close-sidebar-btn');
-
-      function openSidebar() {
-        sidebar.classList.remove('-translate-x-full');
-        backdrop.classList.remove('hidden');
-      }
-      function closeSidebar() {
-        sidebar.classList.add('-translate-x-full');
-        backdrop.classList.add('hidden');
-      }
-      if (openBtn) openBtn.addEventListener('click', openSidebar);
-      if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
-      if (backdrop) backdrop.addEventListener('click', closeSidebar);
-    })();
-
     // Interactive SVG Bar Chart (Sample Data)
     (function () {
       var data = [
@@ -676,7 +559,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     })();
 
-    // Sync Creator-Published Flight Schedule Updates
+    // Sync Creator-Published Flight Schedule Updates & Flight Search Filter
     (function () {
       var STORAGE_KEY = 'aeropredict_creator_flights';
       var UPDATED_KEY = 'aeropredict_creator_updated';
@@ -685,8 +568,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var banner = document.getElementById('creator-update-banner');
       var bannerText = document.getElementById('creator-update-text');
       var bannerTime = document.getElementById('creator-update-time');
+      var searchInput = document.getElementById('flight-search-input');
+      var headerSearchBtn = document.getElementById('header-search-btn');
+      var isLiveMode = false;
 
-      function badgeHtml(status) {
+      function createBadge(status) {
         var map = {
           'On Time': 'bg-on-time/15 border-on-time/40 text-on-time',
           'In Time': 'bg-on-time/15 border-on-time/40 text-on-time',
@@ -694,7 +580,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           'Delayed': 'bg-delayed/15 border-delayed/40 text-delayed',
           'Cancelled': 'bg-cancelled/20 border-cancelled/50 text-on-error-container'
         };
-        var dot = {
+        var dotMap = {
           'On Time': 'bg-on-time',
           'In Time': 'bg-on-time',
           'Boarding': 'bg-boarding',
@@ -702,8 +588,44 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           'Cancelled': 'bg-cancelled'
         };
         var cls = map[status] || map['On Time'];
-        var dcls = dot[status] || dot['On Time'];
-        return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border font-label text-label-md ' + cls + '" role="status"><span class="w-1.5 h-1.5 rounded-full ' + dcls + '" aria-hidden="true"></span><span>' + status + '</span></span>';
+        var dcls = dotMap[status] || dotMap['On Time'];
+
+        var badge = document.createElement('span');
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border font-label text-label-md ' + cls;
+        badge.setAttribute('role', 'status');
+
+        var dot = document.createElement('span');
+        dot.className = 'w-1.5 h-1.5 rounded-full ' + dcls;
+        dot.setAttribute('aria-hidden', 'true');
+
+        var text = document.createElement('span');
+        text.textContent = String(status || 'On Time');
+
+        badge.appendChild(dot);
+        badge.appendChild(text);
+        return badge;
+      }
+
+      function createCell(className, text) {
+        var td = document.createElement('td');
+        td.className = className;
+        td.textContent = String(text || '');
+        return td;
+      }
+
+      function filterRows() {
+        if (!tbody) return;
+        var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        var rows = tbody.querySelectorAll('tr');
+        var visible = 0;
+        rows.forEach(function (tr) {
+          var match = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
+          tr.classList.toggle('hidden', !match);
+          if (match) visible += 1;
+        });
+        if (countEl) {
+          countEl.textContent = 'Showing ' + visible + (isLiveMode ? ' live flights' : ' sample flights');
+        }
       }
 
       function applyCreatorUpdates() {
@@ -712,21 +634,35 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (!raw || !tbody) return;
           var list = JSON.parse(raw);
           if (!Array.isArray(list) || !list.length) return;
-          tbody.innerHTML = '';
+          tbody.textContent = '';
           list.forEach(function (fl) {
             var tr = document.createElement('tr');
             tr.className = 'hover:bg-surface-container-high/50 transition-colors duration-state-change';
             var arrCls = fl.status === 'Delayed' ? 'text-delayed' : (fl.status === 'Cancelled' ? 'text-on-error-container' : 'text-on-surface-variant');
-            tr.innerHTML =
-              '<td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap">' + fl.number + (fl.note ? '<div class="font-body text-label-md text-on-surface-variant">' + fl.note + '</div>' : '') + '</td>' +
-              '<td class="px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap">' + fl.airline + '</td>' +
-              '<td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap">' + fl.origin + ' → ' + fl.dest + '</td>' +
-              '<td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">' + fl.dep + '</td>' +
-              '<td class="px-4 py-3.5 font-mono text-mono-sm ' + arrCls + ' tabular-nums whitespace-nowrap">' + fl.arr + '</td>' +
-              '<td class="px-4 py-3.5 whitespace-nowrap">' + badgeHtml(fl.status) + '</td>';
+
+            var tdNum = createCell('px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap', fl.number);
+            if (fl.note) {
+              var noteDiv = document.createElement('div');
+              noteDiv.className = 'font-body text-label-md text-on-surface-variant';
+              noteDiv.textContent = String(fl.note);
+              tdNum.appendChild(noteDiv);
+            }
+
+            var tdBadge = document.createElement('td');
+            tdBadge.className = 'px-4 py-3.5 whitespace-nowrap';
+            tdBadge.appendChild(createBadge(fl.status));
+
+            tr.appendChild(tdNum);
+            tr.appendChild(createCell('px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap', fl.airline));
+            tr.appendChild(createCell('px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap', (fl.origin || '') + ' → ' + (fl.dest || '')));
+            tr.appendChild(createCell('px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap', fl.dep));
+            tr.appendChild(createCell('px-4 py-3.5 font-mono text-mono-sm ' + arrCls + ' tabular-nums whitespace-nowrap', fl.arr));
+            tr.appendChild(tdBadge);
             tbody.appendChild(tr);
           });
-          if (countEl) countEl.textContent = 'Showing ' + list.length + ' live flights';
+          isLiveMode = true;
+          filterRows();
+
           var metaRaw = localStorage.getItem(UPDATED_KEY);
           if (metaRaw && banner) {
             var meta = JSON.parse(metaRaw);
@@ -735,6 +671,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             banner.classList.remove('hidden');
           }
         } catch (e) {}
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', filterRows);
+      }
+      if (headerSearchBtn && searchInput) {
+        headerSearchBtn.addEventListener('click', function () {
+          searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          searchInput.focus();
+        });
       }
 
       applyCreatorUpdates();
@@ -796,67 +742,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </div>
 
-  <script>
-    (function () {
-      var trigger = document.getElementById('creator-login-trigger');
-      var modal = document.getElementById('creator-login-modal');
-      var closeBtn = document.getElementById('creator-modal-close');
-      var cancelBtn = document.getElementById('creator-modal-cancel');
-      var form = document.getElementById('creator-login-form');
-      var emailInput = document.getElementById('creator-email');
-      var pwdInput = document.getElementById('creator-password');
-      var toggleBtn = document.getElementById('toggle-password-btn');
-      var errorBox = document.getElementById('creator-login-error');
-      var submitBtn = document.getElementById('creator-login-submit');
-
-      function openModal() { modal.classList.remove('hidden'); modal.classList.add('flex'); errorBox.classList.add('hidden'); }
-      function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); form.reset(); }
-      if (trigger) trigger.addEventListener('click', openModal);
-      if (closeBtn) closeBtn.addEventListener('click', closeModal);
-      if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-      if (toggleBtn) {
-        toggleBtn.addEventListener('click', function () {
-          var isPwd = pwdInput.type === 'password';
-          pwdInput.type = isPwd ? 'text' : 'password';
-          toggleBtn.setAttribute('aria-label', isPwd ? 'Hide password' : 'Show password');
-        });
-      }
-      if (form) {
-        form.addEventListener('submit', function (e) {
-          e.preventDefault();
-          errorBox.classList.add('hidden');
-          if (!emailInput.value.trim() || !pwdInput.value) {
-            errorBox.textContent = 'Enter both your authorized creator email and password.';
-            errorBox.classList.remove('hidden');
-            return;
-          }
-          submitBtn.disabled = true;
-          submitBtn.textContent = 'Verifying...';
-          fetch('http://127.0.0.1:8000/api/admin/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ email: emailInput.value.trim(), password: pwdInput.value })
-          })
-          .then(function (r) {
-            if (r.status === 401 || r.status === 403) throw new Error('Invalid creator credentials.');
-            if (r.status === 429) throw new Error('Too many login attempts. Please wait and retry.');
-            if (!r.ok) throw new Error('Authentication service unavailable.');
-            if (window.aeroNavigate) { window.aeroNavigate('../admin/CreatorControlDashboard.html'); } else { window.location.href = '../admin/CreatorControlDashboard.html'; }
-          })
-          .catch(function (err) {
-            errorBox.textContent = err.message || 'Authentication server unavailable. No local bypass permitted.';
-            errorBox.classList.remove('hidden');
-          })
-          .finally(function () {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Login';
-          });
-        });
-      }
-    })();
-  </script>
-
   <!-- Tinted Page Transition & Server Connection Loading Overlay -->
   <div id="page-transition-loader" class="hidden fixed inset-0 z-50 bg-surface/80 backdrop-blur-xl flex items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-none" aria-hidden="true">
     <div class="rounded-xl bg-surface-container/90 border border-outline/60 px-8 py-6 shadow-2xl flex flex-col items-center gap-4">
@@ -872,60 +757,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </div>
   </div>
-  <script>
-    (function () {
-      var loader = document.getElementById('page-transition-loader');
-      var statusEl = document.getElementById('page-transition-status');
-      var activeRequests = 0;
-      function showLoader(msg) {
-        if (!loader) return;
-        if (statusEl && msg) statusEl.textContent = msg;
-        loader.classList.remove('hidden', 'pointer-events-none');
-        requestAnimationFrame(function () {
-          loader.classList.remove('opacity-0');
-          loader.classList.add('opacity-100');
-        });
-      }
-      function hideLoader() {
-        if (!loader) return;
-        loader.classList.add('hidden', 'opacity-0', 'pointer-events-none');
-        loader.classList.remove('opacity-100');
-      }
-      window.aeroLoader = { show: showLoader, hide: hideLoader };
-      window.aeroNavigate = function (url) {
-        showLoader('Loading flight deck...');
-        setTimeout(function () { window.location.href = url; }, 260);
-      };
-      if (window.fetch) {
-        var origFetch = window.fetch.bind(window);
-        window.fetch = function (input, init) {
-          var url = typeof input === 'string' ? input : (input && input.url) || '';
-          var isServerCall = url.indexOf('/api/') !== -1 || url.indexOf('127.0.0.1:8000') !== -1;
-          if (!isServerCall) return origFetch(input, init);
-          activeRequests += 1;
-          showLoader('Connecting to server...');
-          return origFetch(input, init).finally(function () {
-            activeRequests = Math.max(0, activeRequests - 1);
-            if (activeRequests === 0) hideLoader();
-          });
-        };
-      }
-      window.addEventListener('pageshow', function () {
-        activeRequests = 0;
-        hideLoader();
-      });
-      document.addEventListener('click', function (e) {
-        var link = e.target.closest('a[href]');
-        if (!link) return;
-        var href = link.getAttribute('href');
-        if (!href || href.startsWith('#') || link.target === '_blank' || link.hasAttribute('download')) return;
-        if (href.indexOf('.html') !== -1) {
-          e.preventDefault();
-          window.aeroNavigate(href);
-        }
-      });
-    })();
-  </script>
+  <script src="../shared/app.js"></script>
 
 
 </body></html>
