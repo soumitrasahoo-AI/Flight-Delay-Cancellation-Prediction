@@ -10,11 +10,12 @@ A Machine Learning project to predict flight delays and cancellations using airl
   - `aeropredict_flight_intelligence_platform/shared/app.js`
 - **Design system:** `aeropredict_flight_intelligence_platform/aeropredict_design_system.md`
 
-### Page Sequence (Inside `index.html`)
+### Views (Inside `index.html`)
 
-1. **Landing Page** (`#landing`) — Entry view, includes **Creator Login** modal
-2. **Main Dashboard** (`#dashboard`)
-3. **Predict Delay** (`#predict`)
+1. **Landing Page** (`#landing`) — Hero overview + **Creator Login** modal
+2. **About** (`#about`) — Platform Capabilities & How Prediction Works
+3. **Main Dashboard** (`#dashboard`) — KPIs, 7-day chart, weather, flight search & route telemetry
+4. **Predict Delay** (`#predict`) — Flight delay & cancellation inference workspace
 
 ### Preview Locally
 

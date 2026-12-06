@@ -87,9 +87,9 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 1: LANDING PAGE (WITH CREATOR LOGIN)                             -->
+  <!-- PUBLIC SHELL: LANDING PAGE & ABOUT SECTION                            -->
   <!-- ===================================================================== -->
-  <div id="view-landing" data-view="landing" class="min-h-screen flex flex-col">
+  <div id="public-shell" class="min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 bg-surface/85 backdrop-blur-xl border-b border-outline/40">
       <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
         <a href="#landing" data-route="landing" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary rounded">
@@ -100,11 +100,11 @@
         </a>
 
         <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
-          <a href="#capabilities" data-scroll-target="capabilities" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
-            <span data-design-text-token="label-lg">Capabilities</span>
+          <a id="pub-nav-landing" href="#landing" data-route="landing" class="nav-link font-label text-label-lg text-on-surface hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Home</span>
           </a>
-          <a href="#how-it-works" data-scroll-target="how-it-works" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
-            <span data-design-text-token="label-lg">How It Works</span>
+          <a id="pub-nav-about" href="#about" data-route="about" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">About</span>
           </a>
           <a href="#dashboard" data-route="dashboard" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
             <span data-design-text-token="label-lg">Dashboard</span>
@@ -128,8 +128,8 @@
 
       <!-- Responsive Mobile Navigation Drawer -->
       <nav id="mobile-nav" aria-label="Mobile navigation" class="hidden md:hidden border-t border-outline/40 bg-surface-container-low/95 backdrop-blur-xl px-gutter-md py-gutter-md flex flex-col gap-gutter-sm">
-        <a href="#capabilities" data-scroll-target="capabilities" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Capabilities</a>
-        <a href="#how-it-works" data-scroll-target="how-it-works" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">How It Works</a>
+        <a href="#landing" data-route="landing" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Home</a>
+        <a href="#about" data-route="about" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">About</a>
         <a href="#dashboard" data-route="dashboard" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Dashboard</a>
         <a href="#predict" data-route="predict" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Predict Delay</a>
         <a href="#dashboard" data-route="dashboard" class="mt-1 inline-flex items-center justify-center gap-gutter-sm px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg">
@@ -139,10 +139,12 @@
       </nav>
     </header>
 
-    <main id="landing-top" class="flex-1">
-      <!-- Hero Section -->
-      <section class="relative overflow-hidden border-b border-outline/40 bg-surface-container-lowest">
-        <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl py-section md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+    <!-- =================================================================== -->
+    <!-- VIEW 1: LANDING PAGE (HERO + CREATOR LOGIN)                         -->
+    <!-- =================================================================== -->
+    <main id="view-landing" data-view="landing" class="flex-1 flex flex-col justify-center">
+      <section class="relative overflow-hidden flex-1 flex items-center bg-surface-container-lowest">
+        <div class="max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-xl py-section md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
           <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
             <div class="animate-enter inline-flex items-center gap-gutter-sm self-start px-3 py-1.5 rounded-sm bg-surface-container/80 backdrop-blur-md border border-outline/50 hover:border-secondary/60 transition-colors duration-state-change">
               <i data-lucide="radar" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
@@ -163,9 +165,9 @@
                 <span data-design-text-token="label-lg">Explore Dashboard</span>
               </a>
 
-              <a href="#how-it-works" data-scroll-target="how-it-works" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-surface-container/80 backdrop-blur-md border border-outline text-on-surface font-label text-label-lg hover:bg-surface-container-high hover:border-secondary/60 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary transition-all duration-state-change ease-state-change">
-                <i data-lucide="layers" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
-                <span data-design-text-token="label-lg">How It Works</span>
+              <a href="#about" data-route="about" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-surface-container/80 backdrop-blur-md border border-outline text-on-surface font-label text-label-lg hover:bg-surface-container-high hover:border-secondary/60 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary transition-all duration-state-change ease-state-change">
+                <i data-lucide="info" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+                <span data-design-text-token="label-lg">About AeroPredict</span>
               </a>
             </div>
           </div>
@@ -193,6 +195,36 @@
                 </span>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: ABOUT SECTION (CAPABILITIES & HOW PREDICTION WORKS)         -->
+    <!-- =================================================================== -->
+    <main id="view-about" data-view="about" class="hidden flex-1">
+      <!-- About Intro Banner -->
+      <section class="border-b border-outline/40 bg-surface-container-lowest">
+        <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl py-section md:py-16 flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">ABOUT AEROPREDICT</span>
+            <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+              Platform Capabilities &amp; Inference Pipeline
+            </h1>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose" data-design-text-token="body-lg">
+              Learn how AeroPredict ingests schedule telemetry, meteorological conditions, and route congestion signals to evaluate departure risk.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+            <a href="#dashboard" data-route="dashboard" class="inline-flex items-center gap-gutter-sm px-4 py-2.5 rounded bg-surface-container/80 border border-outline text-on-surface font-label text-label-lg hover:bg-surface-container-high hover:border-secondary/60 transition-colors duration-state-change">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg">Explore Dashboard</span>
+            </a>
+            <a href="#predict" data-route="predict" class="inline-flex items-center gap-gutter-sm px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change shadow-md">
+              <i data-lucide="cpu" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg">Open Delay Predictor</span>
+            </a>
           </div>
         </div>
       </section>
@@ -326,6 +358,8 @@
           <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">· Aviation Delay Intelligence</span>
         </div>
         <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#landing" data-route="landing" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Home</a>
+          <a href="#about" data-route="about" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">About</a>
           <a href="#dashboard" data-route="dashboard" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Dashboard</a>
           <a href="#predict" data-route="predict" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Predict Delay</a>
           <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">API Contract v1.0</span>
@@ -333,7 +367,7 @@
       </div>
     </footer>
 
-    <!-- Subtle Bottom-Left Creator Login Trigger (Landing View) -->
+    <!-- Subtle Bottom-Left Creator Login Trigger (Landing View Only) -->
     <button id="landing-creator-trigger" data-open-creator type="button" aria-haspopup="dialog" class="fixed bottom-4 left-4 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container/80 backdrop-blur-md border border-outline/50 text-on-surface-variant hover:text-on-surface hover:border-secondary/60 font-label text-label-md transition-colors duration-state-change shadow-md">
       <i data-lucide="shield" class="w-3.5 h-3.5 text-secondary" aria-hidden="true"></i>
       <span data-design-text-token="label-md">Creator Login</span>
@@ -392,6 +426,10 @@
           <a href="#dashboard" data-route="dashboard" data-scroll-target="delay-trends" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
             <span data-design-text-token="label-lg">Analytics</span>
+          </a>
+          <a href="#about" data-route="about" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">info</span>
+            <span data-design-text-token="label-lg">About</span>
           </a>
           <a href="#settings" data-scroll-target="settings" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>

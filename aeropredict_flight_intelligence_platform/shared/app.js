@@ -7,7 +7,7 @@
     window.lucide.createIcons();
   }
 
-  var VALID_VIEWS = { landing: true, dashboard: true, predict: true };
+  var VALID_VIEWS = { landing: true, about: true, dashboard: true, predict: true };
   var currentView = 'landing';
 
   // =========================================================================
@@ -51,9 +51,14 @@
   }
 
   // =========================================================================
-  // Single-Website Router (#landing -> #dashboard -> #predict)
+  // Single-Website Router (#landing -> #about -> #dashboard -> #predict)
   // =========================================================================
+  var publicShell = document.getElementById('public-shell');
   var viewLanding = document.getElementById('view-landing');
+  var viewAbout = document.getElementById('view-about');
+  var pubNavLanding = document.getElementById('pub-nav-landing');
+  var pubNavAbout = document.getElementById('pub-nav-about');
+  var landingCreatorTrigger = document.getElementById('landing-creator-trigger');
   var appShell = document.getElementById('app-shell');
   var viewDashboard = document.getElementById('view-dashboard');
   var viewPredict = document.getElementById('view-predict');
@@ -89,13 +94,39 @@
     }
   }
 
+  function setPublicNavActive(el, isActive) {
+    if (!el) return;
+    el.classList.toggle('text-on-surface', isActive);
+    el.classList.toggle('text-on-surface-variant', !isActive);
+    if (isActive) {
+      el.setAttribute('aria-current', 'page');
+    } else {
+      el.removeAttribute('aria-current');
+    }
+  }
+
   function showView(viewName, scrollTargetId, updateHash) {
     if (!VALID_VIEWS[viewName]) viewName = 'landing';
     currentView = viewName;
     closeDrawers();
 
-    viewLanding.classList.toggle('hidden', viewName !== 'landing');
-    viewLanding.classList.toggle('flex', viewName === 'landing');
+    var inPublic = viewName === 'landing' || viewName === 'about';
+    if (publicShell) {
+      publicShell.classList.toggle('hidden', !inPublic);
+      publicShell.classList.toggle('flex', inPublic);
+    }
+
+    if (inPublic) {
+      viewLanding.classList.toggle('hidden', viewName !== 'landing');
+      viewLanding.classList.toggle('flex', viewName === 'landing');
+      if (viewAbout) viewAbout.classList.toggle('hidden', viewName !== 'about');
+      setPublicNavActive(pubNavLanding, viewName === 'landing');
+      setPublicNavActive(pubNavAbout, viewName === 'about');
+    }
+
+    if (landingCreatorTrigger) {
+      landingCreatorTrigger.classList.toggle('hidden', viewName !== 'landing');
+    }
 
     var inWorkspace = viewName === 'dashboard' || viewName === 'predict';
     appShell.classList.toggle('hidden', !inWorkspace);
@@ -125,6 +156,7 @@
 
     var titles = {
       landing: 'AeroPredict — Flight Delay & Cancellation Prediction Platform',
+      about: 'About — AeroPredict',
       dashboard: 'Overview — AeroPredict',
       predict: 'Predict Delay — AeroPredict'
     };
@@ -179,7 +211,7 @@
     if (VALID_VIEWS[hash]) {
       showView(hash, null, false);
     } else if (hash === 'capabilities' || hash === 'how-it-works') {
-      showView('landing', hash, false);
+      showView('about', hash, false);
     } else if (hash === 'flight-search' || hash === 'weather-summary' || hash === 'popular-routes' || hash === 'recent-predictions' || hash === 'delay-trends') {
       showView('dashboard', hash, false);
     } else {
