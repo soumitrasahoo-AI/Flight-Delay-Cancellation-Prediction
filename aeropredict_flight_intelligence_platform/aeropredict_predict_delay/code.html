@@ -1,0 +1,681 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predict Delay — AeroPredict</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#F8FAFC',
+        'primary-container': '#1D4ED8',
+        'on-primary-container': '#EFF6FF',
+        'secondary': '#38BDF8',
+        'on-secondary': '#071426',
+        'secondary-container': '#0C4A6E',
+        'on-secondary-container': '#E0F2FE',
+        'background': '#071426',
+        'on-background': '#F8FAFC',
+        'surface': '#071426',
+        'surface-container-lowest': '#040D1A',
+        'surface-container-low': '#0B1B32',
+        'surface-container': '#0F223D',
+        'surface-container-high': '#162C4D',
+        'surface-container-highest': '#1E375C',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+        'on-time': '#22C55E',
+        'on-on-time': '#052E16',
+        'delayed': '#F59E0B',
+        'on-delayed': '#071426',
+        'cancelled': '#EF4444',
+        'on-cancelled': '#071426',
+        'boarding': '#38BDF8',
+        'on-boarding': '#071426',
+        'unknown': '#94A3B8',
+        'on-unknown': '#071426',
+        'error': '#EF4444',
+        'on-error': '#071426',
+        'error-container': '#450A0A',
+        'on-error-container': '#FEE2E2',
+        'shadow': '#020813',
+        'scrim': '#020813',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.45px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.22px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;family=Wix+Madefor+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-scrim/70 hidden lg:hidden" aria-hidden="true"></div>
+
+  <!-- Persistent Desktop / Drawer Mobile Sidebar (Exact Shell Parity) -->
+  <aside id="app-sidebar" aria-label="Main navigation" class="fixed inset-y-0 left-0 z-50 w-64 min-h-[1024px] bg-surface-container-low/95 backdrop-blur-md border-r border-outline-variant flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-lg p-gutter-md">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between px-2 py-1">
+        <a href="../landing/AeroPredictLanding.html" class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">flight_takeoff</span>
+          </span>
+          <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">AeroPredict</span>
+        </a>
+        <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Primary Nav -->
+      <nav class="flex flex-col gap-1">
+        <a href="../dashboard/AeroPredictDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Overview</span>
+        </a>
+        <a href="../dashboard/AeroPredictDashboard.html#flight-search" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          <span data-design-text-token="label-lg">Flight Search</span>
+        </a>
+        <a href="FlightDelayPrediction.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">model_training</span>
+          <span data-design-text-token="label-lg">Predict Delay</span>
+        </a>
+        <a href="../dashboard/AeroPredictDashboard.html#weather-summary" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">cloud</span>
+          <span data-design-text-token="label-lg">Weather</span>
+        </a>
+        <a href="../dashboard/AeroPredictDashboard.html#popular-routes" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">alt_route</span>
+          <span data-design-text-token="label-lg">Flight Routes</span>
+        </a>
+        <a href="../dashboard/AeroPredictDashboard.html#recent-predictions" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+          <span data-design-text-token="label-lg">Prediction History</span>
+        </a>
+        <a href="../dashboard/AeroPredictDashboard.html#delay-trends" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="label-lg">Analytics</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Lower Sidebar: Creator Login Tab + Prediction Server Card -->
+    <div class="p-gutter-md border-t border-outline-variant flex flex-col gap-2">
+      <a href="../admin/CreatorLogin.html" class="w-full flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg text-left">
+        <span class="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">shield</span>
+        <span data-design-text-token="label-lg">Creator Login</span>
+      </a>
+
+      <!-- Backend Connection Card -->
+      <div class="rounded bg-surface-container/75 border border-outline-variant p-3 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Prediction Server</span>
+          <span class="font-mono text-mono-sm text-delayed" data-design-text-token="mono-sm">STANDBY</span>
+        </div>
+        <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">
+          Submits to <span class="font-mono">POST /api/predict</span> when backend is active.
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Column -->
+  <div class="flex-1 min-w-0 flex flex-col min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Header (Exact Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-surface/85 backdrop-blur-md border-b border-outline-variant px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+        <div class="min-w-0">
+          <h1 class="font-headline text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Flight Delay &amp; Cancellation Prediction</h1>
+          <p class="font-body text-label-md text-on-surface-variant hidden sm:block" data-design-text-token="label-md">Saturday, Dec 5, 2026 · ML Inference Workspace</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-delayed/15 border border-delayed/40 text-delayed font-label text-label-md" data-design-text-token="label-md">
+          Schema Preview
+        </span>
+
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search flights" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+        </button>
+
+        <!-- Notifications -->
+        <button type="button" aria-label="Notifications, 3 unread" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-primary text-on-primary font-mono text-mono-sm tabular-nums">
+            <span data-design-text-token="mono-sm">3</span>
+          </span>
+        </button>
+
+        <!-- User Sign In / Account -->
+        <a href="../auth/UserAuth.html" class="flex items-center gap-2 pl-2 border-l border-outline-variant hover:opacity-90 transition-opacity duration-state-change shrink-0 whitespace-nowrap">
+          <span class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center font-label text-label-md text-on-primary-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          </span>
+          <span class="hidden xl:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">Sign In</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Prediction Content -->
+    <main class="flex-1 p-gutter-xl max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left Column: Grouped Prediction Form -->
+      <section class="lg:col-span-7 rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl">
+        <form id="predict-form" class="flex flex-col gap-gutter-xl" novalidate>
+          <!-- Group 1: Flight Information -->
+          <fieldset class="flex flex-col gap-gutter-md">
+            <legend class="font-headline text-headline-md text-on-surface mb-1" data-design-text-token="headline-md">Flight Information</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Airline</span>
+                <select name="airline" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                  <option value="UA">United Airlines (UA)</option>
+                  <option value="AA">American Airlines (AA)</option>
+                  <option value="DL">Delta Air Lines (DL)</option>
+                  <option value="WN">Southwest Airlines (WN)</option>
+                  <option value="B6">JetBlue Airways (B6)</option>
+                </select>
+              </label>
+
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Flight number</span>
+                <input name="flight_number" type="text" value="UA 418" placeholder="e.g. UA 418" required class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+              </label>
+
+              <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Origin airport</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-title-lg pointer-events-none" aria-hidden="true">flight_takeoff</span>
+                  <input name="origin" type="text" value="JFK" maxlength="3" placeholder="JFK" required class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-3.5 py-2.5 font-mono text-mono-md text-on-surface uppercase focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </div>
+              </label>
+
+              <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Destination airport</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-title-lg pointer-events-none" aria-hidden="true">flight_land</span>
+                  <input name="destination" type="text" value="LAX" maxlength="3" placeholder="LAX" required class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-3.5 py-2.5 font-mono text-mono-md text-on-surface uppercase focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </div>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Scheduled departure date</span>
+                <input name="departure_date" type="date" value="2026-12-06" required class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+              </label>
+
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Dep time</span>
+                  <input name="departure_time" type="time" value="08:40" required class="w-full rounded bg-surface-container-lowest border border-outline px-3 py-2.5 font-mono text-mono-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Arr time</span>
+                  <input name="arrival_time" type="time" value="11:52" required class="w-full rounded bg-surface-container-lowest border border-outline px-3 py-2.5 font-mono text-mono-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Group 2: Operational Information -->
+          <fieldset class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant">
+            <legend class="font-title text-title-lg text-on-surface mb-1" data-design-text-token="title-lg">Operational Parameters</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Distance (mi)</span>
+                <input name="distance" type="number" value="2475" min="1" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface tabular-nums focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Day of week</span>
+                <select name="day_of_week" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                  <option value="7">Sunday</option>
+                  <option value="1">Monday</option>
+                  <option value="2">Tuesday</option>
+                  <option value="3">Wednesday</option>
+                  <option value="4">Thursday</option>
+                  <option value="5">Friday</option>
+                  <option value="6">Saturday</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Prior leg delay (min)</span>
+                <input name="previous_delay" type="number" value="0" min="0" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface tabular-nums focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Group 3: Weather Information (Optional / Backend-Confirmed) -->
+          <fieldset class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <legend class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Weather Features (Optional)</legend>
+              <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Sent only when confirmed by ML schema</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Temperature (°F)</span>
+                <input name="temperature" type="number" placeholder="44" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface tabular-nums focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Wind speed (kt)</span>
+                <input name="wind_speed" type="number" placeholder="14" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface tabular-nums focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Visibility (mi)</span>
+                <input name="visibility" type="number" placeholder="10" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-mono text-mono-md text-on-surface tabular-nums focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Submit Action -->
+          <div class="pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant">
+            <span id="form-feedback" class="font-body text-body-md text-on-surface-variant" role="status">Ready to query prediction endpoint.</span>
+            <!-- COMPONENT: button-primary -->
+            <button id="predict-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+              <span data-design-text-token="label-lg">Predict Flight Status</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Prediction Result Panel -->
+      <aside aria-label="Prediction output" class="lg:col-span-5 flex flex-col gap-gutter-lg">
+        <article class="rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex items-center justify-between gap-2 pb-gutter-md border-b border-outline-variant">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Prediction Result</h2>
+              <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Live ML output or explicit unavailability</p>
+            </div>
+            <span id="result-badge" data-component-id="badge-unknown" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-unknown/15 border border-unknown/40 text-unknown font-label text-label-md shrink-0 whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-unknown" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">Awaiting Query</span>
+            </span>
+          </header>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+              <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Predicted Status</dt>
+              <dd id="res-status" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Not available</dd>
+            </div>
+            <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+              <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Estimated Delay</dt>
+              <dd id="res-delay" class="font-mono text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Not available</dd>
+            </div>
+            <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+              <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Confidence Score</dt>
+              <dd id="res-confidence" class="font-mono text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Not available</dd>
+            </div>
+            <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
+              <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Risk Classification</dt>
+              <dd id="res-risk" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Not available</dd>
+            </div>
+          </dl>
+
+          <div class="flex flex-col gap-2">
+            <h3 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Contributing Factors</h3>
+            <p id="res-factors" class="font-body text-body-md text-on-surface-variant rounded bg-surface-container-low border border-outline-variant p-3.5" data-design-text-token="body-md">
+              Not available — connect the backend ML service (<span class="font-mono">POST /api/predict</span>) to display model-returned feature attributions.
+            </p>
+          </div>
+
+          <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-2">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Prediction timestamp</span>
+            <span id="res-timestamp" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">—</span>
+          </footer>
+        </article>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    // Mobile sidebar drawer toggle
+    (function () {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      var openBtn = document.getElementById('open-sidebar-btn');
+      var closeBtn = document.getElementById('close-sidebar-btn');
+
+      function openSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      if (openBtn) openBtn.addEventListener('click', openSidebar);
+      if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+      if (backdrop) backdrop.addEventListener('click', closeSidebar);
+    })();
+
+    // Prediction submission handler (honest backend check, no fabricated scores)
+    (function () {
+      var form = document.getElementById('predict-form');
+      var submitBtn = document.getElementById('predict-submit-btn');
+      var feedback = document.getElementById('form-feedback');
+      var resStatus = document.getElementById('res-status');
+      var resDelay = document.getElementById('res-delay');
+      var resConfidence = document.getElementById('res-confidence');
+      var resRisk = document.getElementById('res-risk');
+      var resFactors = document.getElementById('res-factors');
+      var resTimestamp = document.getElementById('res-timestamp');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        feedback.textContent = 'Connecting to prediction server...';
+
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 4000);
+
+        fetch('http://127.0.0.1:8000/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            airline: form.airline.value,
+            flight_number: form.flight_number.value,
+            origin: form.origin.value.toUpperCase(),
+            destination: form.destination.value.toUpperCase(),
+            departure_date: form.departure_date.value,
+            departure_time: form.departure_time.value,
+            arrival_time: form.arrival_time.value,
+            distance: Number(form.distance.value),
+            day_of_week: Number(form.day_of_week.value),
+            previous_delay: Number(form.previous_delay.value)
+          })
+        })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          resStatus.textContent = data.prediction || 'Not available';
+          resDelay.textContent = data.estimated_delay_minutes != null ? data.estimated_delay_minutes + ' min' : 'Not available';
+          resConfidence.textContent = data.confidence != null ? Math.round(data.confidence * 100) + '%' : 'Not available';
+          resRisk.textContent = data.risk_level || 'Not available';
+          resFactors.textContent = Array.isArray(data.factors) && data.factors.length ? data.factors.join(', ') : 'Not available';
+          resTimestamp.textContent = new Date().toISOString();
+          feedback.textContent = 'Prediction received from backend.';
+        })
+        .catch(function () {
+          resStatus.textContent = 'Not available';
+          resDelay.textContent = 'Not available';
+          resConfidence.textContent = 'Not available';
+          resRisk.textContent = 'Not available';
+          resFactors.textContent = 'Prediction server unavailable at http://127.0.0.1:8000/api/predict. No synthetic score was generated.';
+          resTimestamp.textContent = new Date().toISOString();
+          feedback.textContent = 'Prediction server unavailable. Start the ML API to run live inference.';
+        })
+        .finally(function () {
+          clearTimeout(timer);
+          submitBtn.disabled = false;
+        });
+      });
+    })();
+  </script>
+
+  <!-- Private Creator Login Modal -->
+  <div id="creator-login-modal" role="dialog" aria-modal="true" aria-labelledby="creator-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center p-gutter-md bg-scrim/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-xl bg-surface-container/95 backdrop-blur-xl border border-outline/60 p-gutter-xl shadow-2xl flex flex-col gap-gutter-lg">
+      <header class="flex items-start justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary/20 border border-primary/40 text-secondary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+          </span>
+          <div>
+            <h2 id="creator-modal-title" class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Creator Access</h2>
+            <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Authorized AeroPredict administrators only</p>
+          </div>
+        </div>
+        <button id="creator-modal-close" type="button" aria-label="Close login modal" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <form id="creator-login-form" class="flex flex-col gap-gutter-md" novalidate>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Creator Email ID</span>
+          <input id="creator-email" name="email" type="email" autocomplete="username" required placeholder="creator@aeropredict.internal" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</span>
+          <div class="relative flex items-center">
+            <input id="creator-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter creator password" class="w-full rounded bg-surface-container-lowest border border-outline pl-3.5 pr-11 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+            <button id="toggle-password-btn" type="button" aria-label="Show password" class="absolute right-2.5 inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </label>
+
+        <p id="creator-login-error" role="alert" class="hidden rounded bg-cancelled/20 border border-cancelled/50 px-3 py-2 font-body text-label-md text-on-error-container"></p>
+
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+          <button id="creator-modal-cancel" type="button" class="px-4 py-2 rounded bg-surface-container-low border border-outline text-on-surface font-label text-label-lg hover:bg-surface-container-high">
+            <span data-design-text-token="label-lg">Cancel</span>
+          </button>
+          <button id="creator-login-submit" type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container">
+            <span data-design-text-token="label-lg">Login</span>
+          </button>
+        </div>
+      </form>
+
+      <p class="font-body text-label-md text-on-surface-variant border-t border-outline-variant pt-3">
+        No public sign-up. Session verified via <span class="font-mono">POST /api/admin/auth/login</span> (HTTP-only cookie).
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var trigger = document.getElementById('creator-login-trigger');
+      var modal = document.getElementById('creator-login-modal');
+      var closeBtn = document.getElementById('creator-modal-close');
+      var cancelBtn = document.getElementById('creator-modal-cancel');
+      var form = document.getElementById('creator-login-form');
+      var emailInput = document.getElementById('creator-email');
+      var pwdInput = document.getElementById('creator-password');
+      var toggleBtn = document.getElementById('toggle-password-btn');
+      var errorBox = document.getElementById('creator-login-error');
+      var submitBtn = document.getElementById('creator-login-submit');
+
+      function openModal() { modal.classList.remove('hidden'); modal.classList.add('flex'); errorBox.classList.add('hidden'); }
+      function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); form.reset(); }
+      if (trigger) trigger.addEventListener('click', openModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          var isPwd = pwdInput.type === 'password';
+          pwdInput.type = isPwd ? 'text' : 'password';
+          toggleBtn.setAttribute('aria-label', isPwd ? 'Hide password' : 'Show password');
+        });
+      }
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          errorBox.classList.add('hidden');
+          if (!emailInput.value.trim() || !pwdInput.value) {
+            errorBox.textContent = 'Enter both your authorized creator email and password.';
+            errorBox.classList.remove('hidden');
+            return;
+          }
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Verifying...';
+          fetch('http://127.0.0.1:8000/api/admin/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ email: emailInput.value.trim(), password: pwdInput.value })
+          })
+          .then(function (r) {
+            if (r.status === 401 || r.status === 403) throw new Error('Invalid creator credentials.');
+            if (r.status === 429) throw new Error('Too many login attempts. Please wait and retry.');
+            if (!r.ok) throw new Error('Authentication service unavailable.');
+            if (window.aeroNavigate) { window.aeroNavigate('../admin/CreatorControlDashboard.html'); } else { window.location.href = '../admin/CreatorControlDashboard.html'; }
+          })
+          .catch(function (err) {
+            errorBox.textContent = err.message || 'Authentication server unavailable. No local bypass permitted.';
+            errorBox.classList.remove('hidden');
+          })
+          .finally(function () {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Login';
+          });
+        });
+      }
+    })();
+  </script>
+
+  <!-- Tinted Page Transition & Server Connection Loading Overlay -->
+  <div id="page-transition-loader" class="hidden fixed inset-0 z-50 bg-surface/80 backdrop-blur-xl flex items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-none" aria-hidden="true">
+    <div class="rounded-xl bg-surface-container/90 border border-outline/60 px-8 py-6 shadow-2xl flex flex-col items-center gap-4">
+      <div class="relative w-12 h-12 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full border-2 border-outline/40 border-t-secondary animate-spin"></div>
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-secondary" fill="currentColor" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"></path>
+        </svg>
+      </div>
+      <div class="text-center">
+        <p class="font-headline text-title-md text-on-surface">AeroPredict</p>
+        <p id="page-transition-status" class="font-mono text-mono-sm text-secondary mt-0.5">Loading flight deck...</p>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var loader = document.getElementById('page-transition-loader');
+      var statusEl = document.getElementById('page-transition-status');
+      var activeRequests = 0;
+      function showLoader(msg) {
+        if (!loader) return;
+        if (statusEl && msg) statusEl.textContent = msg;
+        loader.classList.remove('hidden', 'pointer-events-none');
+        requestAnimationFrame(function () {
+          loader.classList.remove('opacity-0');
+          loader.classList.add('opacity-100');
+        });
+      }
+      function hideLoader() {
+        if (!loader) return;
+        loader.classList.add('hidden', 'opacity-0', 'pointer-events-none');
+        loader.classList.remove('opacity-100');
+      }
+      window.aeroLoader = { show: showLoader, hide: hideLoader };
+      window.aeroNavigate = function (url) {
+        showLoader('Loading flight deck...');
+        setTimeout(function () { window.location.href = url; }, 260);
+      };
+      if (window.fetch) {
+        var origFetch = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+          var url = typeof input === 'string' ? input : (input && input.url) || '';
+          var isServerCall = url.indexOf('/api/') !== -1 || url.indexOf('127.0.0.1:8000') !== -1;
+          if (!isServerCall) return origFetch(input, init);
+          activeRequests += 1;
+          showLoader('Connecting to server...');
+          return origFetch(input, init).finally(function () {
+            activeRequests = Math.max(0, activeRequests - 1);
+            if (activeRequests === 0) hideLoader();
+          });
+        };
+      }
+      window.addEventListener('pageshow', function () {
+        activeRequests = 0;
+        hideLoader();
+      });
+      document.addEventListener('click', function (e) {
+        var link = e.target.closest('a[href]');
+        if (!link) return;
+        var href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || link.target === '_blank' || link.hasAttribute('download')) return;
+        if (href.indexOf('.html') !== -1) {
+          e.preventDefault();
+          window.aeroNavigate(href);
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
