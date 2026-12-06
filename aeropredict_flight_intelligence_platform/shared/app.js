@@ -149,11 +149,6 @@
       }
     }
 
-    if (viewName !== 'landing' && planeCursorEl) {
-      planeCursorEl.classList.add('hidden');
-      document.body.classList.remove('plane-cursor-active');
-    }
-
     var titles = {
       landing: 'AeroPredict — Flight Delay & Cancellation Prediction Platform',
       about: 'About — AeroPredict',
@@ -257,7 +252,7 @@
 
     function spawnContrail(x, y) {
       var dot = document.createElement('span');
-      dot.className = 'fixed top-0 left-0 w-1 h-1 rounded-full bg-secondary/50 pointer-events-none z-40';
+      dot.className = 'fixed top-0 left-0 w-1 h-1 rounded-full bg-secondary/50 pointer-events-none z-[55]';
       dot.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)';
       dot.style.transition = 'opacity 450ms ease-out, transform 450ms ease-out';
       document.body.appendChild(dot);
@@ -271,14 +266,6 @@
     }
 
     document.addEventListener('mousemove', function (e) {
-      if (currentView !== 'landing') {
-        if (active) {
-          active = false;
-          planeCursorEl.classList.add('hidden');
-          document.body.classList.remove('plane-cursor-active');
-        }
-        return;
-      }
       targetX = e.clientX;
       targetY = e.clientY;
       if (!active) {
@@ -297,7 +284,7 @@
     });
 
     function tick() {
-      if (active && currentView === 'landing') {
+      if (active) {
         var dx = targetX - currentX;
         var dy = targetY - currentY;
         var dist = Math.hypot(dx, dy);
