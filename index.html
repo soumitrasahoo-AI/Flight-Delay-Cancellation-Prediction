@@ -447,10 +447,6 @@
 
         <!-- Primary Nav -->
         <nav class="flex flex-col gap-1">
-          <a id="nav-overview" href="#dashboard" data-route="dashboard" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
-            <span data-design-text-token="label-lg">Overview</span>
-          </a>
           <a href="#dashboard" data-route="dashboard" data-scroll-target="flight-search" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
             <span data-design-text-token="label-lg">Flight Search</span>
@@ -502,7 +498,7 @@
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
           </button>
           <div class="min-w-0">
-            <h1 id="shell-header-title" class="font-headline text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Flight Operations Overview</h1>
+            <h1 id="shell-header-title" class="font-headline text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Flight Operations Dashboard</h1>
             <p id="shell-header-subtitle" class="font-body text-label-md text-on-surface-variant hidden sm:block" data-design-text-token="label-md">Dec 6, 2026 · Sample Telemetry Mode</p>
           </div>
         </div>
@@ -587,12 +583,12 @@
           </article>
         </section>
 
-        <!-- Flight Overview Chart + Weather & Predictor CTA -->
+        <!-- Flight Volume Chart + Weather & Predictor CTA -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
           <article id="delay-trends" class="lg:col-span-8 rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
             <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
               <div>
-                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Flight Overview (Sample 7-Day Volume)</h2>
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Flight Volume (Sample 7-Day Trend)</h2>
                 <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Hourly &amp; daily distribution of on-time, delayed, and cancelled departures</p>
               </div>
               <div class="flex flex-wrap items-center gap-gutter-md">

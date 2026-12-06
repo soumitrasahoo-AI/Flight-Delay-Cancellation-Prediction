@@ -62,7 +62,6 @@
   var appShell = document.getElementById('app-shell');
   var viewDashboard = document.getElementById('view-dashboard');
   var viewPredict = document.getElementById('view-predict');
-  var navOverview = document.getElementById('nav-overview');
   var navPredict = document.getElementById('nav-predict');
   var headerTitle = document.getElementById('shell-header-title');
   var headerSubtitle = document.getElementById('shell-header-subtitle');
@@ -135,11 +134,10 @@
     if (inWorkspace) {
       viewDashboard.classList.toggle('hidden', viewName !== 'dashboard');
       viewPredict.classList.toggle('hidden', viewName !== 'predict');
-      setNavActive(navOverview, viewName === 'dashboard');
       setNavActive(navPredict, viewName === 'predict');
 
       if (viewName === 'dashboard') {
-        if (headerTitle) headerTitle.textContent = 'Flight Operations Overview';
+        if (headerTitle) headerTitle.textContent = 'Flight Operations Dashboard';
         if (headerSubtitle) headerSubtitle.textContent = 'Dec 6, 2026 · Sample Telemetry Mode';
         if (modeBadge) modeBadge.textContent = 'Sample Data';
       } else {
@@ -152,7 +150,7 @@
     var titles = {
       landing: 'AeroPredict — Flight Delay & Cancellation Prediction Platform',
       about: 'About — AeroPredict',
-      dashboard: 'Overview — AeroPredict',
+      dashboard: 'Dashboard — AeroPredict',
       predict: 'Predict Delay — AeroPredict'
     };
     document.title = titles[viewName] || 'AeroPredict';
