@@ -13,6 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r121/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.clouds.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.cells.min.js"></script>
   <style>
     .material-symbols-outlined {
       display: inline-block;
@@ -89,10 +90,16 @@
     </div>
   </div>
 
+  <!-- Shared Vanta.CELLS WebGL Backdrop (About, Dashboard & Predict Delay) -->
+  <div id="vanta-cells-bg" class="hidden fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+    <div id="vanta-cells-canvas" class="w-full h-full"></div>
+    <div class="absolute inset-0 bg-[#040D1A]/75 pointer-events-none" aria-hidden="true"></div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- PUBLIC SHELL: LANDING PAGE & ABOUT SECTION                            -->
   <!-- ===================================================================== -->
-  <div id="public-shell" class="min-h-screen flex flex-col">
+  <div id="public-shell" class="relative z-10 min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 bg-surface/85 backdrop-blur-xl border-b border-outline/40">
       <div class="relative max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
         <a href="#landing" data-route="landing" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary rounded">
@@ -261,7 +268,7 @@
     <!-- =================================================================== -->
     <main id="view-about" data-view="about" class="hidden flex-1">
       <!-- About Intro Banner -->
-      <section class="border-b border-outline/40 bg-surface-container-lowest">
+      <section class="border-b border-outline/40 bg-surface-container-lowest/70 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl py-section md:py-16 flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
           <div class="flex flex-col gap-gutter-sm">
             <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">ABOUT AEROPREDICT</span>
@@ -429,7 +436,7 @@
   <!-- ===================================================================== -->
   <!-- VIEWS 2 & 3: PERSISTENT WORKSPACE SHELL (DASHBOARD + PREDICT DELAY)   -->
   <!-- ===================================================================== -->
-  <div id="app-shell" class="hidden min-h-screen flex">
+  <div id="app-shell" class="hidden relative z-10 min-h-screen flex">
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-scrim/70 hidden lg:hidden" aria-hidden="true"></div>
 

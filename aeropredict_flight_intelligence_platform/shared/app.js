@@ -155,6 +155,10 @@
     };
     document.title = titles[viewName] || 'AeroPredict';
 
+    if (typeof syncVantaCells === 'function') {
+      syncVantaCells(viewName);
+    }
+
     if (updateHash !== false && window.location.hash !== '#' + viewName) {
       history.pushState({ view: viewName }, '', '#' + viewName);
     }
@@ -1778,6 +1782,49 @@
       });
     }
   })();
+
+  // ---------------------------------------------------------------------------
+  // 10. Cellular Animated Backdrop for Non-Landing Pages (Vanta.CELLS)
+  // ---------------------------------------------------------------------------
+  var vantaCellsEffect = null;
+  function syncVantaCells(viewName) {
+    var wrapperEl = document.getElementById('vanta-cells-bg');
+    var canvasEl = document.getElementById('vanta-cells-canvas');
+    if (!wrapperEl || !canvasEl) return;
+
+    var showCells = viewName !== 'landing';
+    wrapperEl.classList.toggle('hidden', !showCells);
+    if (!showCells) return;
+
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !window.VANTA || !window.VANTA.CELLS) return;
+
+    if (!vantaCellsEffect) {
+      try {
+        vantaCellsEffect = window.VANTA.CELLS({
+          el: canvasEl,
+          mouseControls: true,
+          touchControls: true,
+          gyroControls: false,
+          minHeight: 200.00,
+          minWidth: 200.00,
+          scale: 1.00,
+          color1: 0x6f49c,
+          color2: 0xf7f7f7,
+          size: 5.00,
+          speed: 2.50
+        });
+      } catch (e) {
+        vantaCellsEffect = null;
+      }
+    } else if (vantaCellsEffect.resize) {
+      setTimeout(function () { vantaCellsEffect.resize(); }, 50);
+    }
+  }
+
+  window.addEventListener('beforeunload', function () {
+    if (vantaCellsEffect && vantaCellsEffect.destroy) vantaCellsEffect.destroy();
+  });
 
   // Initial route sync
   syncFromHash();
