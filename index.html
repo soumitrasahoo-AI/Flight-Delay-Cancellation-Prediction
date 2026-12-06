@@ -9,8 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;family=Wix+Madefor+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <style>
     .material-symbols-outlined {
       display: inline-block;
@@ -57,40 +57,6 @@
     .flight-arc {
       stroke-dasharray: 6 6;
       animation: dashFlow 2.4s linear infinite;
-    }
-    .leaflet-container {
-      background: #040D1A !important;
-      font-family: inherit !important;
-    }
-    .leaflet-control-zoom a {
-      background: rgba(11, 27, 50, 0.92) !important;
-      color: #E2E8F0 !important;
-      border-color: rgba(148, 163, 184, 0.25) !important;
-    }
-    .leaflet-control-zoom a:hover {
-      background: rgba(30, 58, 95, 0.95) !important;
-      color: #38BDF8 !important;
-    }
-    .leaflet-control-attribution {
-      background: rgba(4, 13, 26, 0.72) !important;
-      color: #64748B !important;
-      font-size: 9px !important;
-    }
-    .leaflet-control-attribution a {
-      color: #94A3B8 !important;
-    }
-    .aero-map-tooltip {
-      background: rgba(11, 27, 50, 0.94) !important;
-      border: 1px solid rgba(56, 189, 248, 0.45) !important;
-      color: #F8FAFC !important;
-      border-radius: 4px !important;
-      font-family: 'Source Code Pro', monospace !important;
-      font-size: 11px !important;
-      padding: 3px 7px !important;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
-    }
-    .aero-map-tooltip::before {
-      display: none !important;
     }
     .reveal-on-scroll {
       opacity: 1;
@@ -253,10 +219,22 @@
                 </div>
               </div>
 
-              <!-- Interactive Live World Map Canvas -->
-              <div class="relative h-64 sm:h-72 md:h-80 w-full overflow-hidden bg-surface-container-lowest">
-                <div id="hero-route-map" class="w-full h-full relative z-0" aria-label="Interactive global flight route map"></div>
+              <!-- Interactive 3D Flight Globe Viewport -->
+              <div id="hero-globe-viewport" class="relative h-72 sm:h-80 md:h-[22rem] w-full overflow-hidden bg-[#030A16]">
+                <canvas id="hero-globe-canvas" class="w-full h-full block touch-none select-none" aria-label="Interactive 3D Earth flight route globe"></canvas>
                 <img id="hero-map-fallback" src="./aeropredict_flight_intelligence_platform/assets/hero_corridor_map.jpg" alt="Dark aviation radar fallback map" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none">
+
+                <div class="absolute bottom-2.5 left-3 pointer-events-none">
+                  <span class="px-2 py-0.5 rounded-sm bg-surface-container-lowest/75 border border-outline/40 font-mono text-[10px] text-on-surface-variant">Drag globe · Scroll to zoom</span>
+                </div>
+
+                <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1" role="group" aria-label="Globe view controls">
+                  <button id="hero-globe-recenter" type="button" title="Center globe on active route" aria-label="Center globe on active route" class="w-7 h-7 rounded bg-surface-container-lowest/85 hover:bg-surface-container border border-outline/50 text-on-surface-variant hover:text-secondary flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">my_location</span>
+                  </button>
+                  <button id="hero-globe-zoom-in" type="button" title="Zoom in" aria-label="Zoom in globe" class="w-7 h-7 rounded bg-surface-container-lowest/85 hover:bg-surface-container border border-outline/50 text-on-surface hover:text-secondary font-mono text-sm flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">+</button>
+                  <button id="hero-globe-zoom-out" type="button" title="Zoom out" aria-label="Zoom out globe" class="w-7 h-7 rounded bg-surface-container-lowest/85 hover:bg-surface-container border border-outline/50 text-on-surface hover:text-secondary font-mono text-sm flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">−</button>
+                </div>
               </div>
 
               <!-- Live Telemetry & Route Action Footer -->

@@ -726,7 +726,11 @@
   // 8. Google-Flights-Style Global Route Explorer + Live Weather API
   // ---------------------------------------------------------------------------
   (function initHeroRouteExplorer() {
-    var mapEl = document.getElementById('hero-route-map');
+    var canvasEl = document.getElementById('hero-globe-canvas');
+    var viewportEl = document.getElementById('hero-globe-viewport');
+    var recenterBtn = document.getElementById('hero-globe-recenter');
+    var zoomInBtn = document.getElementById('hero-globe-zoom-in');
+    var zoomOutBtn = document.getElementById('hero-globe-zoom-out');
     var fallbackImg = document.getElementById('hero-map-fallback');
     var fromInput = document.getElementById('hero-from-input');
     var toInput = document.getElementById('hero-to-input');
@@ -746,7 +750,7 @@
     var statusText = document.getElementById('hero-status-text');
     var predictBtn = document.getElementById('hero-predict-route-btn');
 
-    if (!mapEl || !fromInput || !toInput) return;
+    if (!canvasEl || !fromInput || !toInput) return;
 
     // Synchronously available top US & international hubs (merged with 7,918-airport JSON)
     var coreRows = [
@@ -996,168 +1000,446 @@
         .catch(function () { return null; });
     }
 
-    // Leaflet Dark Map Setup
-    var map = null;
-    var routeLayerGroup = null;
-    var planeMarker = null;
-    var arcPoints = [];
-    var animStart = 0;
-    var animRaf = null;
+    // Interactive 3D Orthographic Globe + Animated Flight Symbol
+    var hasD3Globe = typeof window.d3 !== 'undefined' && typeof window.topojson !== 'undefined';
     var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var ctx = canvasEl.getContext ? canvasEl.getContext('2d') : null;
+    var countriesFeature = null;
+    var bordersMesh = null;
+    var graticuleObj = hasD3Globe ? window.d3.geoGraticule10() : null;
+    var projection = hasD3Globe ? window.d3.geoOrthographic().clipAngle(90) : null;
+    var pathGen = hasD3Globe && ctx ? window.d3.geoPath(projection, ctx) : null;
 
-    if (typeof window.L !== 'undefined') {
-      try {
-        map = window.L.map(mapEl, {
-          center: [38.5, -96],
-          zoom: 3,
-          minZoom: 2,
-          maxZoom: 11,
-          zoomControl: true,
-          attributionControl: true
-        });
+    var globeWidth = 600;
+    var globeHeight = 352;
+    var globeRotation = [96, -38, 0];
+    var zoomFactor = 1.15;
+    var activeSpokeArcs = [];
+    var activeSpokePeers = [];
+    var activeRouteArc = null;
+    var activeOrigin = originAirport;
+    var activeDest = destAirport;
+    var routeGeoInterp = null;
+    var animRaf = null;
+    var camAnimRaf = null;
+    var dashPhase = 0;
 
-        window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
-          subdomains: 'abcd',
-          maxZoom: 19
-        }).addTo(map);
+    if (!hasD3Globe || !ctx) {
+      if (fallbackImg) fallbackImg.classList.remove('hidden');
+    } else {
+      fetch('./aeropredict_flight_intelligence_platform/assets/world_110m.json')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (world) {
+          if (!world || !world.objects || !world.objects.countries) return;
+          countriesFeature = window.topojson.feature(world, world.objects.countries);
+          bordersMesh = window.topojson.mesh(world, world.objects.countries, function (a, b) { return a !== b; });
+          renderGlobeFrame();
+        })
+        .catch(function () { /* ocean + graticule + arcs continue working */ });
+    }
 
-        routeLayerGroup = window.L.layerGroup().addTo(map);
-        window.addEventListener('hashchange', function () {
-          if (map) {
-            setTimeout(function () { map.invalidateSize(); }, 60);
+    function sizeCanvas() {
+      var host = viewportEl || canvasEl;
+      var w = host.clientWidth || 600;
+      var h = host.clientHeight || 352;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvasEl.width !== Math.round(w * dpr) || canvasEl.height !== Math.round(h * dpr)) {
+        canvasEl.width = Math.round(w * dpr);
+        canvasEl.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      globeWidth = w;
+      globeHeight = h;
+    }
+
+    function isFrontHemisphere(lon, lat) {
+      var center = [-globeRotation[0], -globeRotation[1]];
+      return window.d3.geoDistance([lon, lat], center) < (Math.PI / 2 - 0.015);
+    }
+
+    function drawAirplaneSymbol(x, y, angleRad) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Soft glowing beacon under aircraft
+      var glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 18);
+      glow.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+      glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(angleRad);
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(1.8, -3.5);
+      ctx.lineTo(9.5, 1.8);
+      ctx.lineTo(9.5, 3.8);
+      ctx.lineTo(1.8, 1.2);
+      ctx.lineTo(1.4, 6.2);
+      ctx.lineTo(4.2, 8.6);
+      ctx.lineTo(4.2, 10.2);
+      ctx.lineTo(0, 8.8);
+      ctx.lineTo(-4.2, 10.2);
+      ctx.lineTo(-4.2, 8.6);
+      ctx.lineTo(-1.4, 6.2);
+      ctx.lineTo(-1.8, 1.2);
+      ctx.lineTo(-9.5, 3.8);
+      ctx.lineTo(-9.5, 1.8);
+      ctx.lineTo(-1.8, -3.5);
+      ctx.closePath();
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#38BDF8';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawAirportPin(ap, color, labelSide) {
+      if (!isFrontHemisphere(ap.lon, ap.lat)) return;
+      var pt = projection([ap.lon, ap.lat]);
+      if (!pt) return;
+
+      // Outer pulse ring
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = color === '#38BDF8' ? 'rgba(56, 189, 248, 0.22)' : 'rgba(34, 197, 94, 0.22)';
+      ctx.fill();
+
+      // Pin core
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = '#F8FAFC';
+      ctx.stroke();
+
+      // Pill badge label
+      var text = ap.code + ' · ' + ap.city;
+      ctx.font = '600 11px "Source Code Pro", monospace';
+      var padX = 6;
+      var textW = ctx.measureText(text).width;
+      var boxW = textW + padX * 2;
+      var boxH = 20;
+      var offsetX = labelSide === 'left' ? -(boxW + 10) : 10;
+      var bx = Math.max(8, Math.min(globeWidth - boxW - 8, pt[0] + offsetX));
+      var by = Math.max(8, Math.min(globeHeight - boxH - 8, pt[1] - boxH / 2));
+
+      ctx.fillStyle = 'rgba(11, 27, 50, 0.92)';
+      ctx.strokeStyle = color === '#38BDF8' ? 'rgba(56, 189, 248, 0.55)' : 'rgba(34, 197, 94, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(bx, by, boxW, boxH, 4);
+      } else {
+        ctx.rect(bx, by, boxW, boxH);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + padX, by + boxH / 2 + 0.5);
+    }
+
+    function renderGlobeFrame(nowTs) {
+      if (!hasD3Globe || !ctx || !projection) return;
+      sizeCanvas();
+
+      var cx = globeWidth / 2;
+      var cy = globeHeight / 2;
+      var radius = Math.min(globeWidth, globeHeight) * 0.43 * zoomFactor;
+
+      projection
+        .translate([cx, cy])
+        .scale(radius)
+        .rotate(globeRotation);
+
+      // Deep space backdrop
+      ctx.fillStyle = '#030A16';
+      ctx.fillRect(0, 0, globeWidth, globeHeight);
+
+      // Outer atmospheric cyan horizon halo
+      var atmo = ctx.createRadialGradient(cx, cy, radius * 0.92, cx, cy, radius * 1.16);
+      atmo.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+      atmo.addColorStop(0.55, 'rgba(37, 99, 235, 0.08)');
+      atmo.addColorStop(1, 'rgba(3, 10, 22, 0)');
+      ctx.fillStyle = atmo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3D Ocean sphere shading
+      var oceanGrad = ctx.createRadialGradient(
+        cx - radius * 0.35, cy - radius * 0.35, radius * 0.1,
+        cx, cy, radius
+      );
+      oceanGrad.addColorStop(0, '#0E294B');
+      oceanGrad.addColorStop(0.65, '#07172E');
+      oceanGrad.addColorStop(1, '#040D1A');
+
+      ctx.beginPath();
+      pathGen({ type: 'Sphere' });
+      ctx.fillStyle = oceanGrad;
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+      ctx.stroke();
+
+      // Clip interior features cleanly inside sphere
+      ctx.save();
+      ctx.beginPath();
+      pathGen({ type: 'Sphere' });
+      ctx.clip();
+
+      // Graticules
+      if (graticuleObj) {
+        ctx.beginPath();
+        pathGen(graticuleObj);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      }
+
+      // Continents & country borders
+      if (countriesFeature) {
+        ctx.beginPath();
+        pathGen(countriesFeature);
+        ctx.fillStyle = '#112B4F';
+        ctx.fill();
+      }
+      if (bordersMesh) {
+        ctx.beginPath();
+        pathGen(bordersMesh);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      }
+
+      // Secondary hub connecting spokes
+      for (var s = 0; s < activeSpokeArcs.length; s++) {
+        ctx.beginPath();
+        pathGen(activeSpokeArcs[s]);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.20)';
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 5]);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      for (var p = 0; p < activeSpokePeers.length; p++) {
+        var peer = activeSpokePeers[p];
+        if (!isFrontHemisphere(peer.lon, peer.lat)) continue;
+        var pp = projection([peer.lon, peer.lat]);
+        if (!pp) continue;
+        ctx.beginPath();
+        ctx.arc(pp[0], pp[1], 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+        ctx.fill();
+      }
+
+      // Active Route Geodesic Great-Circle Arc
+      if (activeRouteArc) {
+        ctx.beginPath();
+        pathGen(activeRouteArc);
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.42)';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        pathGen(activeRouteArc);
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([7, 5]);
+        ctx.lineDashOffset = -dashPhase;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.restore();
+
+      // Origin & Destination Beacons + Labels
+      if (activeOrigin && activeDest) {
+        var origPt = projection([activeOrigin.lon, activeOrigin.lat]);
+        var destPt = projection([activeDest.lon, activeDest.lat]);
+        var origOnLeft = !origPt || !destPt || origPt[0] <= destPt[0];
+        drawAirportPin(activeOrigin, '#38BDF8', origOnLeft ? 'left' : 'right');
+        drawAirportPin(activeDest, '#22C55E', origOnLeft ? 'right' : 'left');
+      }
+
+      // Flight Symbol Along the Active Route Between Origin & Destination
+      if (routeGeoInterp && activeOrigin && activeDest) {
+        var t = prefersReduced ? 0.5 : (0.1 + 0.8 * (((nowTs || 0) % 6200) / 6200));
+        var tPrev = Math.max(0.01, t - 0.025);
+        var tNext = Math.min(0.99, t + 0.025);
+        var curLonLat = routeGeoInterp(t);
+
+        if (isFrontHemisphere(curLonLat[0], curLonLat[1])) {
+          var pCur = projection(curLonLat);
+          var pPrev = projection(routeGeoInterp(tPrev));
+          var pNext = projection(routeGeoInterp(tNext));
+          if (pCur && pPrev && pNext) {
+            var angle = Math.atan2(pNext[1] - pPrev[1], pNext[0] - pPrev[0]) + Math.PI / 2;
+            drawAirplaneSymbol(pCur[0], pCur[1], angle);
           }
-        });
-      } catch (e) {
-        map = null;
+        }
       }
     }
 
-    if (!map && fallbackImg) {
-      fallbackImg.classList.remove('hidden');
-    }
-
-    function bearingDeg(p1, p2) {
-      var dy = p2[0] - p1[0];
-      var dx = (p2[1] - p1[1]) * Math.cos(((p1[0] + p2[0]) * 0.5) * Math.PI / 180);
-      var rad = Math.atan2(dx, dy);
-      return (rad * 180) / Math.PI;
-    }
-
-    function stepPlaneFrame(ts) {
-      if (!planeMarker || arcPoints.length < 2) return;
-      if (!animStart) animStart = ts;
-      var elapsed = (ts - animStart) % 6500;
-      var t = elapsed / 6500;
-      var idxFloat = t * (arcPoints.length - 1);
-      var idx = Math.min(arcPoints.length - 2, Math.floor(idxFloat));
-      var frac = idxFloat - idx;
-      var a = arcPoints[idx];
-      var b = arcPoints[idx + 1];
-      var lat = a[0] + (b[0] - a[0]) * frac;
-      var lon = a[1] + (b[1] - a[1]) * frac;
-      var deg = bearingDeg(a, b);
-
-      planeMarker.setLatLng([lat, lon]);
-      var el = planeMarker.getElement();
-      if (el) {
-        var iconSvg = el.querySelector('svg');
-        if (iconSvg) iconSvg.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)';
+    function startGlobeLoop() {
+      if (animRaf || !hasD3Globe) return;
+      function loop(ts) {
+        dashPhase = (dashPhase + 0.45) % 48;
+        renderGlobeFrame(ts);
+        if (!prefersReduced) {
+          animRaf = window.requestAnimationFrame(loop);
+        } else {
+          animRaf = null;
+        }
       }
-
-      if (!prefersReduced) {
-        animRaf = window.requestAnimationFrame(stepPlaneFrame);
+      if (prefersReduced) {
+        renderGlobeFrame(0);
+      } else {
+        animRaf = window.requestAnimationFrame(loop);
       }
     }
 
-    function drawRouteOnMap(orig, dest, points) {
-      if (!map || !routeLayerGroup) return;
-      routeLayerGroup.clearLayers();
-      if (animRaf) {
-        window.cancelAnimationFrame(animRaf);
-        animRaf = null;
-      }
-      planeMarker = null;
-      arcPoints = points;
-      animStart = 0;
-
-      // Subtle Google-Flights-style connecting hub arcs from Origin
-      var spokeCount = 0;
-      for (var i = 0; i < coreRows.length && spokeCount < 5; i++) {
-        var peer = airportsByCode[coreRows[i][0]];
-        if (!peer || peer.code === orig.code || peer.code === dest.code) continue;
-        var spokePts = computeGreatCirclePoints(orig, peer, 24);
-        window.L.polyline(spokePts, {
-          color: '#38BDF8',
-          weight: 1.2,
-          opacity: 0.22,
-          dashArray: '3 5'
-        }).addTo(routeLayerGroup);
-        window.L.circleMarker([peer.lat, peer.lon], {
-          radius: 2.5,
-          color: '#64748B',
-          fillColor: '#94A3B8',
-          fillOpacity: 0.6,
-          weight: 1
-        }).bindTooltip(peer.code + ' · ' + peer.city, { className: 'aero-map-tooltip' }).addTo(routeLayerGroup);
-        spokeCount++;
+    function focusGlobeOnRoute(orig, dest) {
+      if (!hasD3Globe) return;
+      if (camAnimRaf) {
+        window.cancelAnimationFrame(camAnimRaf);
+        camAnimRaf = null;
       }
 
-      // Soft outer glow + animated dashed active corridor arc
-      window.L.polyline(points, {
-        color: '#2563EB',
-        weight: 5,
-        opacity: 0.3
-      }).addTo(routeLayerGroup);
+      var interpMid = window.d3.geoInterpolate([orig.lon, orig.lat], [dest.lon, dest.lat]);
+      var mid = interpMid(0.5);
+      var angularDist = window.d3.geoDistance([orig.lon, orig.lat], [dest.lon, dest.lat]);
+      var targetZoom = angularDist < 0.35 ? 1.65 : (angularDist < 0.9 ? 1.3 : 1.04);
+      var targetRot = [-mid[0], -Math.max(-68, Math.min(68, mid[1])), 0];
 
-      window.L.polyline(points, {
-        color: '#38BDF8',
-        weight: 2.5,
-        opacity: 0.95,
-        className: 'flight-arc'
-      }).addTo(routeLayerGroup);
+      if (prefersReduced) {
+        globeRotation = targetRot;
+        zoomFactor = targetZoom;
+        renderGlobeFrame(0);
+        return;
+      }
 
-      // Origin & Destination Airport Markers (matching unwrapped arc endpoints)
-      var startPt = points[0];
-      var endPt = points[points.length - 1];
+      var rotInterp = window.d3.interpolate(globeRotation, targetRot);
+      var zoomInterp = window.d3.interpolateNumber(zoomFactor, targetZoom);
+      var startTs = null;
+      var duration = 700;
 
-      window.L.circleMarker(startPt, {
-        radius: 6,
-        color: '#F8FAFC',
-        weight: 2,
-        fillColor: '#38BDF8',
-        fillOpacity: 1
-      })
-        .bindTooltip(orig.code + ' · ' + orig.city, { permanent: true, direction: 'left', offset: [-8, 0], className: 'aero-map-tooltip' })
-        .addTo(routeLayerGroup);
+      function camStep(ts) {
+        if (!startTs) startTs = ts;
+        var raw = Math.min(1, (ts - startTs) / duration);
+        var eased = 1 - Math.pow(1 - raw, 3);
+        globeRotation = rotInterp(eased);
+        zoomFactor = zoomInterp(eased);
+        if (raw < 1) {
+          camAnimRaf = window.requestAnimationFrame(camStep);
+        } else {
+          camAnimRaf = null;
+        }
+      }
+      camAnimRaf = window.requestAnimationFrame(camStep);
+    }
 
-      window.L.circleMarker(endPt, {
-        radius: 6,
-        color: '#F8FAFC',
-        weight: 2,
-        fillColor: '#22C55E',
-        fillOpacity: 1
-      })
-        .bindTooltip(dest.code + ' · ' + dest.city, { permanent: true, direction: 'right', offset: [8, 0], className: 'aero-map-tooltip' })
-        .addTo(routeLayerGroup);
+    // Pointer drag-to-rotate + wheel zoom + control buttons
+    if (hasD3Globe) {
+      var dragging = false;
+      var lastX = 0;
+      var lastY = 0;
 
-      // Live cruising plane marker along arc
-      var midIdx = Math.floor(points.length / 2);
-      var midDeg = bearingDeg(points[Math.max(0, midIdx - 1)], points[Math.min(points.length - 1, midIdx + 1)]);
-      var planeIcon = window.L.divIcon({
-        className: '',
-        iconSize: [22, 22],
-        iconAnchor: [11, 11],
-        html: '<div style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 6px rgba(56,189,248,0.85));"><svg viewBox="0 0 24 24" width="18" height="18" fill="#F8FAFC" style="transform:rotate(' + midDeg.toFixed(1) + 'deg);"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>'
+      canvasEl.addEventListener('pointerdown', function (e) {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (camAnimRaf) {
+          window.cancelAnimationFrame(camAnimRaf);
+          camAnimRaf = null;
+        }
+        if (canvasEl.setPointerCapture) {
+          try { canvasEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        }
       });
 
-      planeMarker = window.L.marker(points[midIdx], { icon: planeIcon, interactive: false }).addTo(routeLayerGroup);
-      if (!prefersReduced) {
-        animRaf = window.requestAnimationFrame(stepPlaneFrame);
+      canvasEl.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        var dx = e.clientX - lastX;
+        var dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        var sens = 0.32 / Math.max(0.7, zoomFactor);
+        globeRotation[0] += dx * sens;
+        globeRotation[1] = Math.max(-80, Math.min(80, globeRotation[1] - dy * sens));
+        if (prefersReduced) renderGlobeFrame(0);
+      });
+
+      function stopDrag() { dragging = false; }
+      canvasEl.addEventListener('pointerup', stopDrag);
+      canvasEl.addEventListener('pointercancel', stopDrag);
+
+      canvasEl.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        var factor = e.deltaY > 0 ? 0.9 : 1.1;
+        zoomFactor = Math.max(0.75, Math.min(2.8, zoomFactor * factor));
+        if (prefersReduced) renderGlobeFrame(0);
+      }, { passive: false });
+
+      if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', function () {
+          zoomFactor = Math.min(2.8, zoomFactor * 1.2);
+          if (prefersReduced) renderGlobeFrame(0);
+        });
+      }
+      if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', function () {
+          zoomFactor = Math.max(0.75, zoomFactor * 0.84);
+          if (prefersReduced) renderGlobeFrame(0);
+        });
+      }
+      if (recenterBtn) {
+        recenterBtn.addEventListener('click', function () {
+          focusGlobeOnRoute(activeOrigin, activeDest);
+        });
+      }
+      window.addEventListener('resize', function () {
+        if (prefersReduced) renderGlobeFrame(0);
+      });
+      window.addEventListener('hashchange', function () {
+        setTimeout(function () { renderGlobeFrame(performance.now()); }, 40);
+      });
+    }
+
+    function drawRouteOnMap(orig, dest) {
+      activeOrigin = orig;
+      activeDest = dest;
+      if (!hasD3Globe) return;
+
+      routeGeoInterp = window.d3.geoInterpolate([orig.lon, orig.lat], [dest.lon, dest.lat]);
+      activeRouteArc = {
+        type: 'LineString',
+        coordinates: [[orig.lon, orig.lat], [dest.lon, dest.lat]]
+      };
+
+      activeSpokeArcs = [];
+      activeSpokePeers = [];
+      for (var i = 0; i < coreRows.length && activeSpokePeers.length < 5; i++) {
+        var peer = airportsByCode[coreRows[i][0]];
+        if (!peer || peer.code === orig.code || peer.code === dest.code) continue;
+        activeSpokePeers.push(peer);
+        activeSpokeArcs.push({
+          type: 'LineString',
+          coordinates: [[orig.lon, orig.lat], [peer.lon, peer.lat]]
+        });
       }
 
-      var bounds = window.L.latLngBounds(points);
-      map.fitBounds(bounds, { padding: [36, 44], maxZoom: 6, animate: !prefersReduced });
+      focusGlobeOnRoute(orig, dest);
+      startGlobeLoop();
     }
 
     function updateWeatherUI(orig, dest, origWx, destWx, live) {
