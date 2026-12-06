@@ -92,7 +92,7 @@
   <!-- ===================================================================== -->
   <div id="public-shell" class="min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 bg-surface/85 backdrop-blur-xl border-b border-outline/40">
-      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <div class="relative max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
         <a href="#landing" data-route="landing" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary rounded">
           <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary/90 border border-secondary/30 text-on-primary shadow-md">
             <i data-lucide="plane-takeoff" class="w-5 h-5" aria-hidden="true"></i>
@@ -100,7 +100,7 @@
           <span class="font-headline text-title-lg text-on-surface tracking-tight" data-design-text-token="title-lg">AeroPredict</span>
         </a>
 
-        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
+        <nav aria-label="Primary navigation" class="hidden md:flex md:absolute md:left-1/2 md:-translate-x-1/2 items-center gap-gutter-xl">
           <a id="pub-nav-landing" href="#landing" data-route="landing" class="nav-link font-label text-label-lg text-on-surface hover:text-on-surface transition-colors duration-state-change">
             <span data-design-text-token="label-lg">Home</span>
           </a>
