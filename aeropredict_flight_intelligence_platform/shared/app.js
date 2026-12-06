@@ -1755,13 +1755,13 @@
         minHeight: 200.00,
         minWidth: 200.00,
         speed: 1.80,
-        backgroundColor: 0x040d1a,
-        skyColor: 0x071a36,
-        cloudColor: 0x1b3a63,
-        cloudShadowColor: 0x040d1a,
-        sunColor: 0x38bdf8,
-        sunGlareColor: 0x2563eb,
-        sunlightColor: 0x60a5fa
+        backgroundColor: 0x000000,
+        skyColor: 0x0a0a0a,
+        cloudColor: 0xb8b8b8,
+        cloudShadowColor: 0x050505,
+        sunColor: 0xffffff,
+        sunGlareColor: 0x525252,
+        sunlightColor: 0xf5f5f5
       });
     } catch (e) {
       vantaEffect = null;
