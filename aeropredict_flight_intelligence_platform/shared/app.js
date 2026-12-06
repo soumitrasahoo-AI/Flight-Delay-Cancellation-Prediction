@@ -7,7 +7,7 @@
     window.lucide.createIcons();
   }
 
-  var VALID_VIEWS = { landing: true, about: true, dashboard: true, predict: true };
+  var VALID_VIEWS = { landing: true, about: true, 'flight-search': true, predict: true };
   var currentView = 'landing';
 
   // =========================================================================
@@ -51,7 +51,7 @@
   }
 
   // =========================================================================
-  // Single-Website Router (#landing -> #about -> #dashboard -> #predict)
+  // Single-Website Router (#landing -> #about -> #flight-search -> #predict)
   // =========================================================================
   var publicShell = document.getElementById('public-shell');
   var viewLanding = document.getElementById('view-landing');
@@ -60,8 +60,9 @@
   var pubNavAbout = document.getElementById('pub-nav-about');
   var landingCreatorTrigger = document.getElementById('landing-creator-trigger');
   var appShell = document.getElementById('app-shell');
-  var viewDashboard = document.getElementById('view-dashboard');
+  var viewFlightSearch = document.getElementById('view-flight-search');
   var viewPredict = document.getElementById('view-predict');
+  var navFlightSearch = document.getElementById('nav-flight-search');
   var navPredict = document.getElementById('nav-predict');
   var headerTitle = document.getElementById('shell-header-title');
   var headerSubtitle = document.getElementById('shell-header-subtitle');
@@ -105,6 +106,7 @@
   }
 
   function showView(viewName, scrollTargetId, updateHash) {
+    if (viewName === 'dashboard') viewName = 'flight-search';
     if (!VALID_VIEWS[viewName]) viewName = 'landing';
     currentView = viewName;
     closeDrawers();
@@ -127,19 +129,21 @@
       landingCreatorTrigger.classList.toggle('hidden', viewName !== 'landing');
     }
 
-    var inWorkspace = viewName === 'dashboard' || viewName === 'predict';
+    var inWorkspace = viewName === 'flight-search' || viewName === 'predict';
     appShell.classList.toggle('hidden', !inWorkspace);
     appShell.classList.toggle('flex', inWorkspace);
 
     if (inWorkspace) {
-      viewDashboard.classList.toggle('hidden', viewName !== 'dashboard');
-      viewPredict.classList.toggle('hidden', viewName !== 'predict');
+      if (viewFlightSearch) viewFlightSearch.classList.toggle('hidden', viewName !== 'flight-search');
+      if (viewPredict) viewPredict.classList.toggle('hidden', viewName !== 'predict');
+      setNavActive(navFlightSearch, viewName === 'flight-search');
       setNavActive(navPredict, viewName === 'predict');
 
-      if (viewName === 'dashboard') {
-        if (headerTitle) headerTitle.textContent = 'Flight Operations Dashboard';
-        if (headerSubtitle) headerSubtitle.textContent = 'Dec 6, 2026 · Sample Telemetry Mode';
-        if (modeBadge) modeBadge.textContent = 'Sample Data';
+      if (viewName === 'flight-search') {
+        if (headerTitle) headerTitle.textContent = 'Flight Search & Live 3D Tracker';
+        if (headerSubtitle) headerSubtitle.textContent = 'Search global & India flights · Live route weather & globe tracking';
+        if (modeBadge) modeBadge.textContent = 'Live WX + Route Globe';
+        window.dispatchEvent(new CustomEvent('aero:flight-search-shown'));
       } else {
         if (headerTitle) headerTitle.textContent = 'Flight Delay & Cancellation Prediction';
         if (headerSubtitle) headerSubtitle.textContent = 'Dec 6, 2026 · ML Inference Workspace';
@@ -150,7 +154,7 @@
     var titles = {
       landing: 'AeroPredict — Flight Delay & Cancellation Prediction Platform',
       about: 'About — AeroPredict',
-      dashboard: 'Dashboard — AeroPredict',
+      'flight-search': 'Flight Search — AeroPredict',
       predict: 'Predict Delay — AeroPredict'
     };
     document.title = titles[viewName] || 'AeroPredict';
@@ -168,9 +172,8 @@
         var target = document.getElementById(scrollTargetId);
         if (target) {
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          if (scrollTargetId === 'flight-search') {
-            var input = document.getElementById('flight-search-input');
-            if (input) input.focus({ preventScroll: true });
+          if (scrollTargetId === 'flight-search-input') {
+            target.focus({ preventScroll: true });
           }
         }
       });
@@ -181,6 +184,7 @@
 
   window.aeroNavigate = function (target) {
     var clean = String(target || '').replace(/^#/, '');
+    if (clean === 'dashboard') clean = 'flight-search';
     if (VALID_VIEWS[clean]) {
       showView(clean, null, true);
     }
@@ -192,6 +196,7 @@
     if (!link) return;
     var route = link.getAttribute('data-route');
     var scrollId = link.getAttribute('data-scroll-target');
+    if (route === 'dashboard') route = 'flight-search';
     if (route && VALID_VIEWS[route]) {
       e.preventDefault();
       showView(route, scrollId || null, true);
@@ -205,12 +210,12 @@
 
   function syncFromHash() {
     var hash = (window.location.hash || '').replace(/^#/, '');
-    if (VALID_VIEWS[hash]) {
+    if (hash === 'dashboard') {
+      showView('flight-search', null, false);
+    } else if (VALID_VIEWS[hash]) {
       showView(hash, null, false);
     } else if (hash === 'capabilities' || hash === 'how-it-works') {
       showView('about', hash, false);
-    } else if (hash === 'flight-search' || hash === 'weather-summary' || hash === 'popular-routes' || hash === 'recent-predictions' || hash === 'delay-trends') {
-      showView('dashboard', hash, false);
     } else {
       showView('landing', null, false);
     }
@@ -329,186 +334,17 @@
   })();
 
   // =========================================================================
-  // View 3: Dashboard Chart, Flight Filter & Creator Schedule Sync
+  // Workspace Header Search Focus & Creator Schedule Banner Sync
   // =========================================================================
-  (function initDashboard() {
-    var data = [
-      { day: 'Mon', onTime: 1020, delayed: 190, cancelled: 24 },
-      { day: 'Tue', onTime: 1080, delayed: 165, cancelled: 18 },
-      { day: 'Wed', onTime: 990, delayed: 230, cancelled: 31 },
-      { day: 'Thu', onTime: 940, delayed: 280, cancelled: 38 },
-      { day: 'Fri', onTime: 1010, delayed: 245, cancelled: 29 },
-      { day: 'Sat', onTime: 1042, delayed: 214, cancelled: 28 },
-      { day: 'Sun', onTime: 1110, delayed: 175, cancelled: 19 }
-    ];
-    var svgNS = 'http://www.w3.org/2000/svg';
-    var container = document.getElementById('chart-bars');
-    var tooltip = document.getElementById('chart-tooltip');
-    var tooltipDay = document.getElementById('tooltip-day');
-    var tooltipStats = document.getElementById('tooltip-stats');
-
-    if (container) {
-      var maxTotal = 1500, chartHeight = 150, baseY = 180;
-      data.forEach(function (d, idx) {
-        var x = 68 + idx * 86;
-        var w = 36;
-        var hOn = (d.onTime / maxTotal) * chartHeight;
-        var hDel = (d.delayed / maxTotal) * chartHeight;
-        var hCan = (d.cancelled / maxTotal) * chartHeight;
-
-        var g = document.createElementNS(svgNS, 'g');
-        g.setAttribute('class', 'cursor-pointer');
-
-        var r1 = document.createElementNS(svgNS, 'rect');
-        r1.setAttribute('x', x);
-        r1.setAttribute('y', baseY - hOn);
-        r1.setAttribute('width', w);
-        r1.setAttribute('height', hOn);
-        r1.setAttribute('fill', '#22C55E');
-        r1.setAttribute('rx', '2');
-
-        var r2 = document.createElementNS(svgNS, 'rect');
-        r2.setAttribute('x', x);
-        r2.setAttribute('y', baseY - hOn - hDel);
-        r2.setAttribute('width', w);
-        r2.setAttribute('height', hDel);
-        r2.setAttribute('fill', '#F59E0B');
-
-        var r3 = document.createElementNS(svgNS, 'rect');
-        r3.setAttribute('x', x);
-        r3.setAttribute('y', baseY - hOn - hDel - hCan);
-        r3.setAttribute('width', w);
-        r3.setAttribute('height', hCan);
-        r3.setAttribute('fill', '#EF4444');
-        r3.setAttribute('rx', '2');
-
-        var label = document.createElementNS(svgNS, 'text');
-        label.setAttribute('x', x + w / 2);
-        label.setAttribute('y', 202);
-        label.setAttribute('text-anchor', 'middle');
-        label.setAttribute('fill', '#94A3B8');
-        label.setAttribute('font-family', 'Instrument Sans, sans-serif');
-        label.setAttribute('font-size', '12');
-        label.textContent = d.day;
-
-        g.appendChild(r1);
-        g.appendChild(r2);
-        g.appendChild(r3);
-        g.appendChild(label);
-
-        g.addEventListener('mouseenter', function () {
-          tooltipDay.textContent = d.day + ' (Sample Data)';
-          tooltipStats.textContent = 'On Time: ' + d.onTime + ' · Delayed: ' + d.delayed + ' · Cancelled: ' + d.cancelled;
-          tooltip.classList.remove('hidden');
-          tooltip.style.left = Math.min(x, 420) + 'px';
-          tooltip.style.top = '12px';
-        });
-        g.addEventListener('mouseleave', function () {
-          tooltip.classList.add('hidden');
-        });
-
-        container.appendChild(g);
-      });
-    }
-
-    var STORAGE_KEY = 'aeropredict_creator_flights';
+  (function initWorkspaceHeaderSearch() {
     var UPDATED_KEY = 'aeropredict_creator_updated';
-    var tbody = document.getElementById('recent-flights-tbody');
-    var countEl = document.getElementById('recent-flights-count');
     var banner = document.getElementById('creator-update-banner');
     var bannerText = document.getElementById('creator-update-text');
     var bannerTime = document.getElementById('creator-update-time');
-    var searchInput = document.getElementById('flight-search-input');
     var headerSearchBtn = document.getElementById('header-search-btn');
-    var isLiveMode = false;
 
-    function createBadge(status) {
-      var map = {
-        'On Time': 'bg-on-time/15 border-on-time/40 text-on-time',
-        'In Time': 'bg-on-time/15 border-on-time/40 text-on-time',
-        'Boarding': 'bg-boarding/15 border-boarding/40 text-boarding',
-        'Delayed': 'bg-delayed/15 border-delayed/40 text-delayed',
-        'Cancelled': 'bg-cancelled/20 border-cancelled/50 text-on-error-container'
-      };
-      var dotMap = {
-        'On Time': 'bg-on-time',
-        'In Time': 'bg-on-time',
-        'Boarding': 'bg-boarding',
-        'Delayed': 'bg-delayed',
-        'Cancelled': 'bg-cancelled'
-      };
-      var badge = document.createElement('span');
-      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border font-label text-label-md ' + (map[status] || map['On Time']);
-      badge.setAttribute('role', 'status');
-
-      var dot = document.createElement('span');
-      dot.className = 'w-1.5 h-1.5 rounded-full ' + (dotMap[status] || dotMap['On Time']);
-      dot.setAttribute('aria-hidden', 'true');
-
-      var text = document.createElement('span');
-      text.textContent = String(status || 'On Time');
-      badge.appendChild(dot);
-      badge.appendChild(text);
-      return badge;
-    }
-
-    function createCell(className, text) {
-      var td = document.createElement('td');
-      td.className = className;
-      td.textContent = String(text || '');
-      return td;
-    }
-
-    function filterRows() {
-      if (!tbody) return;
-      var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
-      var rows = tbody.querySelectorAll('tr');
-      var visible = 0;
-      rows.forEach(function (tr) {
-        var match = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
-        tr.classList.toggle('hidden', !match);
-        if (match) visible += 1;
-      });
-      if (countEl) {
-        countEl.textContent = 'Showing ' + visible + (isLiveMode ? ' live flights' : ' sample flights');
-      }
-    }
-
-    function applyCreatorUpdates() {
+    function syncCreatorBanner() {
       try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw || !tbody) return;
-        var list = JSON.parse(raw);
-        if (!Array.isArray(list) || !list.length) return;
-        tbody.textContent = '';
-        list.forEach(function (fl) {
-          var tr = document.createElement('tr');
-          tr.className = 'hover:bg-surface-container-high/50 transition-colors duration-state-change';
-          var arrCls = fl.status === 'Delayed' ? 'text-delayed' : (fl.status === 'Cancelled' ? 'text-on-error-container' : 'text-on-surface-variant');
-
-          var tdNum = createCell('px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap', fl.number);
-          if (fl.note) {
-            var noteDiv = document.createElement('div');
-            noteDiv.className = 'font-body text-label-md text-on-surface-variant';
-            noteDiv.textContent = String(fl.note);
-            tdNum.appendChild(noteDiv);
-          }
-
-          var tdBadge = document.createElement('td');
-          tdBadge.className = 'px-4 py-3.5 whitespace-nowrap';
-          tdBadge.appendChild(createBadge(fl.status));
-
-          tr.appendChild(tdNum);
-          tr.appendChild(createCell('px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap', fl.airline));
-          tr.appendChild(createCell('px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap', (fl.origin || '') + ' → ' + (fl.dest || '')));
-          tr.appendChild(createCell('px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap', fl.dep));
-          tr.appendChild(createCell('px-4 py-3.5 font-mono text-mono-sm ' + arrCls + ' tabular-nums whitespace-nowrap', fl.arr));
-          tr.appendChild(tdBadge);
-          tbody.appendChild(tr);
-        });
-        isLiveMode = true;
-        filterRows();
-
         var metaRaw = localStorage.getItem(UPDATED_KEY);
         if (metaRaw && banner) {
           var meta = JSON.parse(metaRaw);
@@ -519,16 +355,15 @@
       } catch (e) {}
     }
 
-    if (searchInput) searchInput.addEventListener('input', filterRows);
     if (headerSearchBtn) {
       headerSearchBtn.addEventListener('click', function () {
-        showView('dashboard', 'flight-search', true);
+        showView('flight-search', 'flight-search-input', true);
       });
     }
 
-    applyCreatorUpdates();
+    syncCreatorBanner();
     window.addEventListener('storage', function (e) {
-      if (e.key === STORAGE_KEY || e.key === UPDATED_KEY) applyCreatorUpdates();
+      if (e.key === UPDATED_KEY) syncCreatorBanner();
     });
   })();
 
@@ -710,7 +545,7 @@
             if (r.status === 429) throw new Error('Too many login attempts. Please wait and retry.');
             if (!r.ok) throw new Error('Authentication service unavailable.');
             closeModal();
-            showView('dashboard', null, true);
+            showView('flight-search', null, true);
           })
           .catch(function (err) {
             errorBox.textContent = err.message || 'Authentication server unavailable. No local bypass permitted.';
@@ -725,7 +560,7 @@
   })();
 
   // ---------------------------------------------------------------------------
-  // 8. Google-Flights-Style Global Route Explorer + Live Weather API
+  // 8. Dedicated Flight Search + Global & India Live 3D Globe Tracker
   // ---------------------------------------------------------------------------
   (function initHeroRouteExplorer() {
     var canvasEl = document.getElementById('hero-globe-canvas');
@@ -734,6 +569,12 @@
     var zoomInBtn = document.getElementById('hero-globe-zoom-in');
     var zoomOutBtn = document.getElementById('hero-globe-zoom-out');
     var fallbackImg = document.getElementById('hero-map-fallback');
+    var flightSearchInput = document.getElementById('flight-search-input');
+    var flightResultsList = document.getElementById('flight-results-list');
+    var recentFlightsCount = document.getElementById('recent-flights-count');
+    var trackerBadgeEl = document.getElementById('tracker-flight-badge');
+    var trackerCoordsEl = document.getElementById('tracker-coords');
+    var trackerTelemetryEl = document.getElementById('tracker-telemetry');
     var fromInput = document.getElementById('hero-from-input');
     var toInput = document.getElementById('hero-to-input');
     var fromMenu = document.getElementById('hero-from-menu');
@@ -1319,6 +1160,13 @@
         var tNext = Math.min(0.99, t + 0.025);
         var curLonLat = routeGeoInterp(t);
 
+        if (trackerCoordsEl && (!renderGlobeFrame.lastHud || ((nowTs || 0) - renderGlobeFrame.lastHud) > 180)) {
+          renderGlobeFrame.lastHud = nowTs || 0;
+          var latDir = curLonLat[1] >= 0 ? 'N' : 'S';
+          var lonDir = curLonLat[0] >= 0 ? 'E' : 'W';
+          trackerCoordsEl.textContent = Math.abs(curLonLat[1]).toFixed(2) + '°' + latDir + ', ' + Math.abs(curLonLat[0]).toFixed(2) + '°' + lonDir;
+        }
+
         if (isFrontHemisphere(curLonLat[0], curLonLat[1])) {
           var pCur = projection(curLonLat);
           var pPrev = projection(routeGeoInterp(tPrev));
@@ -1330,6 +1178,14 @@
         }
       }
     }
+
+    window.addEventListener('aero:flight-search-shown', function () {
+      if (!hasD3Globe) return;
+      requestAnimationFrame(function () {
+        focusGlobeOnRoute(activeOrigin, activeDest);
+        renderGlobeFrame(performance.now());
+      });
+    });
 
     function startGlobeLoop() {
       if (animRaf || !hasD3Globe) return;
@@ -1691,6 +1547,197 @@
     setupAutocomplete(fromInput, fromMenu, true);
     setupAutocomplete(toInput, toMenu, false);
 
+    var flightCatalog = [
+      { number: 'UA 418', carrier: 'UA', airline: 'United Airlines', origin: 'JFK', dest: 'LAX', dep: '08:40', arr: '11:52', status: 'En Route', fl: 'FL360', kts: 478 },
+      { number: 'AI 101', carrier: 'AI', airline: 'Air India', origin: 'DEL', dest: 'JFK', dep: '01:45', arr: '07:15', status: 'En Route', fl: 'FL380', kts: 496 },
+      { number: '6E 204', carrier: '6E', airline: 'IndiGo', origin: 'DEL', dest: 'BOM', dep: '09:10', arr: '11:25', status: 'En Route', fl: 'FL350', kts: 452 },
+      { number: 'BA 142', carrier: 'BA', airline: 'British Airways', origin: 'DEL', dest: 'LHR', dep: '10:25', arr: '15:10', status: 'En Route', fl: 'FL380', kts: 492 },
+      { number: 'SQ 503', carrier: 'SQ', airline: 'Singapore Airlines', origin: 'BLR', dest: 'SIN', dep: '23:15', arr: '06:10', status: 'On Time', fl: 'FL370', kts: 474 },
+      { number: 'EK 501', carrier: 'EK', airline: 'Emirates', origin: 'BOM', dest: 'DXB', dep: '04:30', arr: '06:15', status: 'En Route', fl: 'FL380', kts: 468 },
+      { number: '6E 512', carrier: '6E', airline: 'IndiGo', origin: 'CCU', dest: 'BBI', dep: '13:15', arr: '14:25', status: 'On Time', fl: 'FL280', kts: 412 },
+      { number: 'AI 819', carrier: 'AI', airline: 'Air India', origin: 'DEL', dest: 'BLR', dep: '14:20', arr: '17:05', status: 'Boarding', fl: 'FL360', kts: 460 },
+      { number: 'AA 1204', carrier: 'AA', airline: 'American Airlines', origin: 'ORD', dest: 'SFO', dep: '09:15', arr: '12:10', status: 'Delayed', fl: 'FL350', kts: 465 },
+      { number: 'DL 882', carrier: 'DL', airline: 'Delta Air Lines', origin: 'ATL', dest: 'BOS', dep: '10:05', arr: '12:38', status: 'On Time', fl: 'FL340', kts: 454 },
+      { number: 'B6 615', carrier: 'B6', airline: 'JetBlue Airways', origin: 'BOS', dest: 'MIA', dep: '12:30', arr: '15:54', status: 'On Time', fl: 'FL360', kts: 462 }
+    ];
+
+    try {
+      var customRaw = localStorage.getItem('aeropredict_creator_flights');
+      if (customRaw) {
+        var parsedList = JSON.parse(customRaw);
+        if (Array.isArray(parsedList) && parsedList.length) {
+          flightCatalog = parsedList.map(function (fl, idx) {
+            var codeMatch = String(fl.number || '').trim().split(/\s+/)[0].toUpperCase();
+            return {
+              number: String(fl.number || ('AP ' + (100 + idx))),
+              carrier: codeMatch || 'UA',
+              airline: String(fl.airline || 'AeroPredict Carrier'),
+              origin: String(fl.origin || 'JFK').toUpperCase(),
+              dest: String(fl.dest || 'LAX').toUpperCase(),
+              dep: String(fl.dep || '08:40').slice(0, 5),
+              arr: String(fl.arr || '11:52').slice(0, 5),
+              status: String(fl.status || 'On Time'),
+              fl: 'FL360',
+              kts: 472
+            };
+          });
+        }
+      }
+    } catch (e) {}
+
+    var activeFlight = flightCatalog[0];
+
+    function syncTrackerHeader(fl, orig, dest) {
+      if (trackerBadgeEl) {
+        trackerBadgeEl.textContent = fl
+          ? ('TRACKING ' + fl.number + ' · ' + fl.airline + ' (' + orig.code + ' → ' + dest.code + ')')
+          : ('LIVE ROUTE TRACK · ' + orig.code + ' → ' + dest.code);
+      }
+      if (trackerTelemetryEl) {
+        trackerTelemetryEl.textContent = fl
+          ? (fl.fl + ' · ' + fl.kts + ' kt · ' + fl.status)
+          : 'FL360 · 476 kt · Great Circle';
+      }
+    }
+
+    function statusClass(st) {
+      if (st === 'Delayed') return 'bg-delayed/15 border-delayed/40 text-delayed';
+      if (st === 'Cancelled') return 'bg-cancelled/20 border-cancelled/50 text-on-error-container';
+      if (st === 'Boarding') return 'bg-boarding/15 border-boarding/40 text-boarding';
+      if (st === 'En Route') return 'bg-secondary/15 border-secondary/40 text-secondary';
+      return 'bg-on-time/15 border-on-time/40 text-on-time';
+    }
+
+    function renderFlightResults() {
+      if (!flightResultsList) return;
+      var q = flightSearchInput ? flightSearchInput.value.trim().toLowerCase() : '';
+      var matches = flightCatalog.filter(function (fl) {
+        if (!q) return true;
+        var origObj = airportsByCode[fl.origin];
+        var destObj = airportsByCode[fl.dest];
+        var hay = [
+          fl.number,
+          fl.airline,
+          fl.origin,
+          fl.dest,
+          fl.status,
+          origObj ? origObj.city : '',
+          destObj ? destObj.city : ''
+        ].join(' ').toLowerCase();
+        return hay.indexOf(q) !== -1;
+      });
+
+      flightResultsList.textContent = '';
+
+      if (!matches.length) {
+        var emptyDiv = document.createElement('div');
+        emptyDiv.className = 'rounded-lg bg-surface-container-lowest/75 border border-outline/40 p-4 text-center font-body text-body-md text-on-surface-variant';
+        emptyDiv.textContent = 'No matching scheduled flight ID. Use the From → To inputs above to track any airport route globally.';
+        flightResultsList.appendChild(emptyDiv);
+      } else {
+        matches.forEach(function (fl) {
+          var isSelected = activeFlight && activeFlight.number === fl.number;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'listitem');
+          btn.className = isSelected
+            ? 'w-full text-left rounded-lg bg-secondary/15 border border-secondary/60 px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary'
+            : 'w-full text-left rounded-lg bg-surface-container-lowest/75 hover:bg-surface-container-low border border-outline/40 hover:border-secondary/40 px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary';
+
+          var left = document.createElement('div');
+          left.className = 'min-w-0 flex flex-col gap-0.5';
+
+          var topLine = document.createElement('div');
+          topLine.className = 'flex items-center gap-2';
+
+          var numSpan = document.createElement('span');
+          numSpan.className = 'font-mono text-xs font-semibold text-on-surface';
+          numSpan.textContent = fl.number;
+
+          var routeSpan = document.createElement('span');
+          routeSpan.className = 'font-mono text-xs text-secondary';
+          routeSpan.textContent = fl.origin + ' → ' + fl.dest;
+
+          topLine.appendChild(numSpan);
+          topLine.appendChild(routeSpan);
+
+          var subSpan = document.createElement('span');
+          subSpan.className = 'font-body text-xs text-on-surface-variant truncate';
+          subSpan.textContent = fl.airline + ' · ' + fl.dep + ' – ' + fl.arr;
+
+          left.appendChild(topLine);
+          left.appendChild(subSpan);
+
+          var right = document.createElement('div');
+          right.className = 'shrink-0 flex flex-col items-end gap-1';
+
+          var pill = document.createElement('span');
+          pill.className = 'inline-flex items-center px-2 py-0.5 rounded-sm border font-label text-[11px] ' + statusClass(fl.status);
+          pill.textContent = fl.status;
+
+          var altSpan = document.createElement('span');
+          altSpan.className = 'font-mono text-[10px] text-on-surface-variant tabular-nums';
+          altSpan.textContent = fl.fl + ' · ' + fl.kts + ' kt';
+
+          right.appendChild(pill);
+          right.appendChild(altSpan);
+
+          btn.appendChild(left);
+          btn.appendChild(right);
+
+          btn.addEventListener('click', function () {
+            selectFlightOnGlobe(fl);
+          });
+
+          flightResultsList.appendChild(btn);
+        });
+      }
+
+      if (recentFlightsCount) {
+        recentFlightsCount.textContent = matches.length + (matches.length === 1 ? ' flight' : ' flights');
+      }
+    }
+
+    function selectFlightOnGlobe(fl) {
+      activeFlight = fl;
+      var o = airportsByCode[fl.origin];
+      var d = airportsByCode[fl.dest];
+      if (o && d) {
+        updateRoute(o, d, fl);
+      }
+      renderFlightResults();
+    }
+
+    var origUpdateRoute = updateRoute;
+    updateRoute = function (orig, dest, matchedFlight) {
+      if (!matchedFlight) {
+        var matching = flightCatalog.filter(function (f) {
+          return f.origin === orig.code && f.dest === dest.code;
+        })[0] || null;
+        activeFlight = matching;
+        matchedFlight = matching;
+      }
+      origUpdateRoute(orig, dest);
+      syncTrackerHeader(matchedFlight, orig, dest);
+      renderFlightResults();
+    };
+
+    if (flightSearchInput) {
+      flightSearchInput.addEventListener('input', function () {
+        renderFlightResults();
+      });
+      flightSearchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var q = flightSearchInput.value.trim().toLowerCase();
+          var hit = flightCatalog.filter(function (fl) {
+            return (fl.number + ' ' + fl.airline + ' ' + fl.origin + ' ' + fl.dest).toLowerCase().indexOf(q) !== -1;
+          })[0];
+          if (hit) selectFlightOnGlobe(hit);
+        }
+      });
+    }
+
     if (routeForm) {
       routeForm.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -1722,12 +1769,24 @@
       predictBtn.addEventListener('click', function () {
         var form = document.getElementById('predict-form');
         if (form) {
+          var airlineSelect = form.querySelector('select[name="airline"]');
+          var flNumInput = form.querySelector('input[name="flight_number"]');
           var oInput = form.querySelector('input[name="origin"]');
           var dInput = form.querySelector('input[name="destination"]');
+          var depInput = form.querySelector('input[name="departure_time"]');
+          var arrInput = form.querySelector('input[name="arrival_time"]');
           var distInput = form.querySelector('input[name="distance"]');
           var tempInput = form.querySelector('input[name="temperature"]');
           var windInput = form.querySelector('input[name="wind_speed"]');
 
+          if (activeFlight) {
+            if (airlineSelect && airlineSelect.querySelector('option[value="' + activeFlight.carrier + '"]')) {
+              airlineSelect.value = activeFlight.carrier;
+            }
+            if (flNumInput) flNumInput.value = activeFlight.number;
+            if (depInput && activeFlight.dep) depInput.value = activeFlight.dep;
+            if (arrInput && activeFlight.arr) arrInput.value = activeFlight.arr;
+          }
           if (oInput) oInput.value = originAirport.code;
           if (dInput) dInput.value = destAirport.code;
           if (distInput) distInput.value = String(lastDistanceMiles);
@@ -1738,7 +1797,7 @@
       });
     }
 
-    updateRoute(originAirport, destAirport);
+    selectFlightOnGlobe(flightCatalog[0]);
   })();
 
   // ---------------------------------------------------------------------------

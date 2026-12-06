@@ -116,8 +116,8 @@
           <a id="pub-nav-about" href="#about" data-route="about" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
             <span data-design-text-token="label-lg">About</span>
           </a>
-          <a href="#dashboard" data-route="dashboard" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
-            <span data-design-text-token="label-lg">Dashboard</span>
+          <a href="#flight-search" data-route="flight-search" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Flight Search</span>
           </a>
           <a href="#predict" data-route="predict" class="nav-link font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
             <span data-design-text-token="label-lg">Predict Delay</span>
@@ -135,130 +135,31 @@
       <nav id="mobile-nav" aria-label="Mobile navigation" class="hidden md:hidden border-t border-outline/40 bg-surface-container-low/95 backdrop-blur-xl px-gutter-md py-gutter-md flex flex-col gap-gutter-sm">
         <a href="#landing" data-route="landing" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Home</a>
         <a href="#about" data-route="about" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">About</a>
-        <a href="#dashboard" data-route="dashboard" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Dashboard</a>
+        <a href="#flight-search" data-route="flight-search" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Flight Search</a>
         <a href="#predict" data-route="predict" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Predict Delay</a>
       </nav>
     </header>
 
     <!-- =================================================================== -->
-    <!-- VIEW 1: LANDING PAGE (HERO + CREATOR LOGIN)                         -->
+    <!-- VIEW 1: LANDING PAGE (CLEAN HERO + CREATOR LOGIN)                   -->
     <!-- =================================================================== -->
     <main id="view-landing" data-view="landing" class="flex-1 flex flex-col justify-center">
       <section id="landing-hero-section" class="relative overflow-hidden flex-1 flex items-center bg-[#071426]">
         <div id="vanta-clouds-bg" class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
-        <div class="absolute inset-0 z-0 bg-gradient-to-r from-[#040D1A]/70 via-[#040D1A]/25 to-transparent pointer-events-none" aria-hidden="true"></div>
-        <div class="relative z-10 max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-xl py-section md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
-            <div class="animate-enter inline-flex items-center gap-gutter-sm self-start px-3 py-1.5 rounded-sm bg-surface-container/85 backdrop-blur-md border border-outline/50 hover:border-secondary/60 transition-colors duration-state-change">
-              <i data-lucide="radar" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
-              <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">COMMERCIAL AVIATION INTELLIGENCE</span>
-            </div>
-
-            <h1 class="animate-enter animate-enter-delay-1 font-headline text-display-lg-mobile md:text-display-lg text-white text-balance drop-shadow-md" data-design-text-token="display-lg">
-              Predict Delays. Plan Smarter. Fly Better.
-            </h1>
-
-            <p class="animate-enter animate-enter-delay-2 font-body text-body-lg text-slate-100 max-w-prose text-pretty drop-shadow-sm" data-design-text-token="body-lg">
-              AeroPredict combines historical carrier schedules, airport congestion telemetry, and meteorological observations into an operational ML platform for forecasting flight delays and cancellations before departure.
-            </p>
+        <div class="absolute inset-0 z-0 bg-gradient-to-b from-[#040D1A]/55 via-[#040D1A]/35 to-[#040D1A]/65 pointer-events-none" aria-hidden="true"></div>
+        <div class="relative z-10 max-w-4xl w-full mx-auto px-gutter-md sm:px-gutter-xl py-section md:py-28 flex flex-col items-center text-center gap-gutter-lg">
+          <div class="animate-enter inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded-sm bg-surface-container/85 backdrop-blur-md border border-outline/50 hover:border-secondary/60 transition-colors duration-state-change">
+            <i data-lucide="radar" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+            <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">COMMERCIAL AVIATION INTELLIGENCE</span>
           </div>
 
-          <!-- Interactive Live Route Explorer -->
-          <div class="lg:col-span-6 animate-enter animate-enter-delay-2">
-            <div class="relative rounded-xl border border-outline/50 hover:border-secondary/50 bg-surface-container/85 backdrop-blur-xl shadow-2xl transition-colors duration-surface-enter">
-              <!-- Google-Flights-Style Route Search Header -->
-              <div class="relative z-20 p-3 bg-surface-container-low/95 border-b border-outline/40 rounded-t-xl flex flex-col gap-2.5">
-                <form id="hero-route-form" class="grid grid-cols-[1fr_auto_1fr] items-center gap-2" autocomplete="off">
-                  <!-- Origin Input + Autocomplete -->
-                  <div class="relative">
-                    <div class="relative flex items-center">
-                      <span class="material-symbols-outlined absolute left-2.5 text-secondary text-base pointer-events-none" aria-hidden="true">flight_takeoff</span>
-                      <input id="hero-from-input" type="text" value="JFK · New York" placeholder="From (IATA or city)" aria-label="Origin airport or city" aria-autocomplete="list" aria-controls="hero-from-menu" class="w-full rounded bg-surface-container-lowest/90 border border-outline/60 pl-8 pr-2.5 py-1.5 font-mono text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
-                    </div>
-                    <ul id="hero-from-menu" role="listbox" aria-label="Origin airport suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-56 overflow-y-auto rounded-md bg-surface-container-lowest border border-outline/70 shadow-2xl divide-y divide-outline/30"></ul>
-                  </div>
+          <h1 class="animate-enter animate-enter-delay-1 font-headline text-display-lg-mobile md:text-display-lg text-white text-balance drop-shadow-md" data-design-text-token="display-lg">
+            Predict Delays. Plan Smarter. Fly Better.
+          </h1>
 
-                  <!-- Swap Route Button -->
-                  <button id="hero-swap-btn" type="button" aria-label="Swap origin and destination" title="Swap origin and destination" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container border border-outline/60 text-on-surface-variant hover:text-secondary hover:border-secondary/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">
-                    <span class="material-symbols-outlined text-base" aria-hidden="true">swap_horiz</span>
-                  </button>
-
-                  <!-- Destination Input + Autocomplete -->
-                  <div class="relative">
-                    <div class="relative flex items-center">
-                      <span class="material-symbols-outlined absolute left-2.5 text-on-time text-base pointer-events-none" aria-hidden="true">flight_land</span>
-                      <input id="hero-to-input" type="text" value="LAX · Los Angeles" placeholder="To (IATA or city)" aria-label="Destination airport or city" aria-autocomplete="list" aria-controls="hero-to-menu" class="w-full rounded bg-surface-container-lowest/90 border border-outline/60 pl-8 pr-2.5 py-1.5 font-mono text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
-                    </div>
-                    <ul id="hero-to-menu" role="listbox" aria-label="Destination airport suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-56 overflow-y-auto rounded-md bg-surface-container-lowest border border-outline/70 shadow-2xl divide-y divide-outline/30"></ul>
-                  </div>
-                </form>
-
-                <!-- Quick Popular Routes & Live Feed Indicator -->
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span id="hero-api-status" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-surface-container-lowest/80 border border-outline/40 text-on-surface-variant font-mono text-[11px]">
-                    <span id="hero-api-dot" class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" aria-hidden="true"></span>
-                    <span id="hero-api-label">Syncing Live Weather…</span>
-                  </span>
-
-                  <div class="inline-flex flex-wrap items-center gap-1" role="group" aria-label="Quick global routes">
-                    <button type="button" data-hero-preset="JFK-LAX" class="px-2 py-0.5 rounded-sm font-mono text-[11px] bg-secondary/20 text-secondary border border-secondary/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">JFK→LAX</button>
-                    <button type="button" data-hero-preset="DEL-BOM" class="px-2 py-0.5 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-outline/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">DEL→BOM</button>
-                    <button type="button" data-hero-preset="DEL-LHR" class="px-2 py-0.5 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-outline/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">DEL→LHR</button>
-                    <button type="button" data-hero-preset="BLR-SIN" class="px-2 py-0.5 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-outline/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">BLR→SIN</button>
-                    <button type="button" data-hero-preset="BOM-DXB" class="px-2 py-0.5 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-outline/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">BOM→DXB</button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Interactive 3D Flight Globe Viewport -->
-              <div id="hero-globe-viewport" class="relative h-72 sm:h-80 md:h-[22rem] w-full overflow-hidden bg-[#030A16]">
-                <canvas id="hero-globe-canvas" class="w-full h-full block touch-none select-none" aria-label="Interactive 3D Earth flight route globe"></canvas>
-                <img id="hero-map-fallback" src="./aeropredict_flight_intelligence_platform/assets/hero_corridor_map.jpg" alt="Dark aviation radar fallback map" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none">
-
-                <div class="absolute bottom-2.5 left-3 pointer-events-none">
-                  <span class="px-2 py-0.5 rounded-sm bg-surface-container-lowest/75 border border-outline/40 font-mono text-[10px] text-on-surface-variant">Drag globe · Scroll to zoom</span>
-                </div>
-
-                <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1" role="group" aria-label="Globe view controls">
-                  <button id="hero-globe-recenter" type="button" title="Center globe on active route" aria-label="Center globe on active route" class="w-7 h-7 rounded bg-surface-container-lowest/85 hover:bg-surface-container border border-outline/50 text-on-surface-variant hover:text-secondary flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">
-                    <span class="material-symbols-outlined text-sm" aria-hidden="true">my_location</span>
-                  </button>
-                  <button id="hero-globe-zoom-in" type="button" title="Zoom in" aria-label="Zoom in globe" class="w-7 h-7 rounded bg-surface-container-lowest/85 hover:bg-surface-container border border-outline/50 text-on-surface hover:text-secondary font-mono text-sm flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">+</button>
-                  <button id="hero-globe-zoom-out" type="button" title="Zoom out" aria-label="Zoom out globe" class="w-7 h-7 rounded bg-surface-container-lowest/85 hover:bg-surface-container border border-outline/50 text-on-surface hover:text-secondary font-mono text-sm flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">−</button>
-                </div>
-              </div>
-
-              <!-- Live Telemetry & Route Action Footer -->
-              <div class="p-gutter-md bg-surface-container-low/95 backdrop-blur-md border-t border-outline/40 rounded-b-xl flex flex-col gap-3">
-                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-                  <div class="flex flex-wrap items-center gap-gutter-sm">
-                    <i data-lucide="navigation" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
-                    <span id="hero-route-label" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">JFK → LAX</span>
-                    <span id="hero-route-subtitle" class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">2,475 mi · ~5h 21m est.</span>
-                  </div>
-                  <span id="hero-status-badge" data-component-id="badge-on-time" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md">
-                    <span id="hero-status-dot" class="w-1.5 h-1.5 rounded-full bg-on-time" aria-hidden="true"></span>
-                    <span id="hero-status-text" data-design-text-token="label-md">Model Ready</span>
-                  </span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-outline/30 items-stretch">
-                  <div class="rounded bg-surface-container-lowest/75 px-3 py-2 border border-outline/30 flex items-center justify-between gap-2">
-                    <span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Origin</span>
-                    <span id="hero-origin-wx" class="font-mono text-[12px] text-on-surface tabular-nums truncate">JFK · 52°F · 9 kt</span>
-                  </div>
-                  <div class="rounded bg-surface-container-lowest/75 px-3 py-2 border border-outline/30 flex items-center justify-between gap-2">
-                    <span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Dest</span>
-                    <span id="hero-dest-wx" class="font-mono text-[12px] text-on-surface tabular-nums truncate">LAX · 68°F · 6 kt</span>
-                  </div>
-                  <button id="hero-predict-route-btn" type="button" class="rounded bg-primary/90 hover:bg-primary border border-secondary/40 px-3 py-2 font-label text-label-md text-on-primary inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">
-                    <span>Predict This Route</span>
-                    <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <p class="animate-enter animate-enter-delay-2 font-body text-body-lg text-slate-100 max-w-prose text-pretty drop-shadow-sm" data-design-text-token="body-lg">
+            AeroPredict combines historical carrier schedules, airport congestion telemetry, and meteorological observations into an operational ML platform for forecasting flight delays and cancellations before departure.
+          </p>
         </div>
       </section>
     </main>
@@ -409,7 +310,7 @@
       </section>
     </main>
 
-    <footer class="border-t border-outline/40 bg-surface-container-lowest">
+    <footer class="border-t border-outline/40 bg-surface-container-lowest/85 backdrop-blur-md">
       <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
         <div class="flex items-center gap-gutter-sm">
           <i data-lucide="plane-takeoff" class="w-5 h-5 text-primary" aria-hidden="true"></i>
@@ -419,7 +320,7 @@
         <div class="flex flex-wrap items-center gap-gutter-lg">
           <a href="#landing" data-route="landing" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Home</a>
           <a href="#about" data-route="about" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">About</a>
-          <a href="#dashboard" data-route="dashboard" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Dashboard</a>
+          <a href="#flight-search" data-route="flight-search" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Flight Search</a>
           <a href="#predict" data-route="predict" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Predict Delay</a>
           <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">API Contract v1.0</span>
         </div>
@@ -434,7 +335,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEWS 2 & 3: PERSISTENT WORKSPACE SHELL (DASHBOARD + PREDICT DELAY)   -->
+  <!-- WORKSPACE SHELL: FLIGHT SEARCH (LIVE 3D GLOBE) + PREDICT DELAY        -->
   <!-- ===================================================================== -->
   <div id="app-shell" class="hidden relative z-10 min-h-screen flex">
     <!-- Mobile Sidebar Backdrop -->
@@ -458,29 +359,17 @@
 
         <!-- Primary Nav -->
         <nav class="flex flex-col gap-1">
-          <a href="#dashboard" data-route="dashboard" data-scroll-target="flight-search" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          <a href="#landing" data-route="landing" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a id="nav-flight-search" href="#flight-search" data-route="flight-search" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">travel_explore</span>
             <span data-design-text-token="label-lg">Flight Search</span>
           </a>
           <a id="nav-predict" href="#predict" data-route="predict" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">model_training</span>
             <span data-design-text-token="label-lg">Predict Delay</span>
-          </a>
-          <a href="#dashboard" data-route="dashboard" data-scroll-target="weather-summary" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">cloud</span>
-            <span data-design-text-token="label-lg">Weather</span>
-          </a>
-          <a href="#dashboard" data-route="dashboard" data-scroll-target="popular-routes" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">alt_route</span>
-            <span data-design-text-token="label-lg">Flight Routes</span>
-          </a>
-          <a href="#dashboard" data-route="dashboard" data-scroll-target="recent-predictions" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
-            <span data-design-text-token="label-lg">Prediction History</span>
-          </a>
-          <a href="#dashboard" data-route="dashboard" data-scroll-target="delay-trends" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
-            <span data-design-text-token="label-lg">Analytics</span>
           </a>
         </nav>
       </div>
@@ -509,358 +398,165 @@
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
           </button>
           <div class="min-w-0">
-            <h1 id="shell-header-title" class="font-headline text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Flight Operations Dashboard</h1>
-            <p id="shell-header-subtitle" class="font-body text-label-md text-on-surface-variant hidden sm:block" data-design-text-token="label-md">Dec 6, 2026 · Sample Telemetry Mode</p>
+            <h1 id="shell-header-title" class="font-headline text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Flight Search &amp; Live 3D Tracker</h1>
+            <p id="shell-header-subtitle" class="font-body text-label-md text-on-surface-variant hidden sm:block" data-design-text-token="label-md">Search global &amp; India flights · Live route weather &amp; globe tracking</p>
           </div>
         </div>
 
         <div class="flex items-center gap-gutter-sm">
-          <span id="shell-mode-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-delayed/15 border border-delayed/40 text-delayed font-label text-label-md" data-design-text-token="label-md">
-            Sample Data
+          <span id="shell-mode-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md" data-design-text-token="label-md">
+            Live WX + Route Globe
           </span>
 
-          <button id="header-search-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search flights" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+          <button id="header-search-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Focus flight search" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
-          </button>
-
-          <button type="button" aria-label="Notifications, 3 unread" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
-            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-primary text-on-primary font-mono text-mono-sm tabular-nums">
-              <span data-design-text-token="mono-sm">3</span>
-            </span>
           </button>
         </div>
       </header>
 
       <!-- ================================================================= -->
-      <!-- VIEW 2: MAIN DASHBOARD                                            -->
+      <!-- VIEW 2: FLIGHT SEARCH & REAL-TIME 3D GLOBE TRACKER                -->
       <!-- ================================================================= -->
-      <main id="view-dashboard" data-view="dashboard" class="flex-1 p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-xl">
-        <!-- 5 KPI Statistics Cards -->
-        <section aria-label="Flight statistics summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-stretch">
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-2">
-            <header class="flex items-center justify-between gap-2">
-              <h2 class="font-title text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Total Flights</h2>
-              <span class="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">flight</span>
-            </header>
-            <div>
-              <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">1,284</p>
-              <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">24h sample schedule</p>
+      <main id="view-flight-search" data-view="flight-search" class="flex-1 p-gutter-xl max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left Column: Flight Search Controls + Matching Live Flights -->
+        <section aria-label="Search flights and global routes" class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <!-- Unified Flight & Route Search Panel -->
+          <div class="rounded-xl bg-surface-container/80 backdrop-blur-xl border border-outline/50 p-gutter-lg flex flex-col gap-3.5 shadow-xl">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Search Flights &amp; Routes</h2>
+              <span id="hero-api-status" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-surface-container-lowest/85 border border-outline/40 text-on-surface-variant font-mono text-[11px]">
+                <span id="hero-api-dot" class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" aria-hidden="true"></span>
+                <span id="hero-api-label">Syncing Live Weather…</span>
+              </span>
             </div>
-          </article>
 
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-2">
-            <header class="flex items-center justify-between gap-2">
-              <h2 class="font-title text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Flights On Time</h2>
-              <span class="material-symbols-outlined text-on-time text-title-lg" aria-hidden="true">check_circle</span>
-            </header>
-            <div>
-              <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">1,042</p>
-              <p class="font-body text-label-md text-on-time tabular-nums" data-design-text-token="label-md">81.2% on-time</p>
-            </div>
-          </article>
+            <!-- Search by Flight Number / Airline / Keyword -->
+            <label class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-secondary text-title-md pointer-events-none" aria-hidden="true">search</span>
+              <input id="flight-search-input" type="search" placeholder="Search flight # (UA 418, AI 101, 6E 204), airline, or city..." aria-label="Search flights by flight number, airline, or airport" class="w-full rounded-md bg-surface-container-lowest/90 border border-outline/60 pl-10 pr-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+            </label>
 
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-2">
-            <header class="flex items-center justify-between gap-2">
-              <h2 class="font-title text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Delayed Flights</h2>
-              <span class="material-symbols-outlined text-delayed text-title-lg" aria-hidden="true">schedule</span>
-            </header>
-            <div>
-              <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">214</p>
-              <p class="font-body text-label-md text-delayed tabular-nums" data-design-text-token="label-md">16.7% delayed</p>
-            </div>
-          </article>
-
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-2">
-            <header class="flex items-center justify-between gap-2">
-              <h2 class="font-title text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Cancelled Flights</h2>
-              <span class="material-symbols-outlined text-cancelled text-title-lg" aria-hidden="true">cancel</span>
-            </header>
-            <div>
-              <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">28</p>
-              <p class="font-body text-label-md text-on-error-container tabular-nums" data-design-text-token="label-md">2.1% cancelled</p>
-            </div>
-          </article>
-
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-2">
-            <header class="flex items-center justify-between gap-2">
-              <h2 class="font-title text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Average Delay</h2>
-              <span class="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">timelapse</span>
-            </header>
-            <div>
-              <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">18 min</p>
-              <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Across delayed legs</p>
-            </div>
-          </article>
-        </section>
-
-        <!-- Flight Volume Chart + Weather & Predictor CTA -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
-          <article id="delay-trends" class="lg:col-span-8 rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
-            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
-              <div>
-                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Flight Volume (Sample 7-Day Trend)</h2>
-                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Hourly &amp; daily distribution of on-time, delayed, and cancelled departures</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-gutter-md">
-                <span class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant">
-                  <span class="w-2.5 h-2.5 rounded-sm bg-on-time" aria-hidden="true"></span> On Time
-                </span>
-                <span class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant">
-                  <span class="w-2.5 h-2.5 rounded-sm bg-delayed" aria-hidden="true"></span> Delayed
-                </span>
-                <span class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant">
-                  <span class="w-2.5 h-2.5 rounded-sm bg-cancelled" aria-hidden="true"></span> Cancelled
-                </span>
-              </div>
-            </header>
-
-            <div id="overview-chart-wrap" class="relative w-full overflow-x-auto">
-              <svg viewBox="0 0 680 220" class="w-full h-56" role="img" aria-label="Sample 7-day flight volume chart">
-                <g stroke="#1E293B" stroke-width="1">
-                  <line x1="40" y1="30" x2="660" y2="30"></line>
-                  <line x1="40" y1="80" x2="660" y2="80"></line>
-                  <line x1="40" y1="130" x2="660" y2="130"></line>
-                  <line x1="40" y1="180" x2="660" y2="180"></line>
-                </g>
-                <g fill="#94A3B8" font-family="Source Code Pro, monospace" font-size="11">
-                  <text x="8" y="34">1500</text>
-                  <text x="8" y="84">1000</text>
-                  <text x="14" y="134">500</text>
-                  <text x="26" y="184">0</text>
-                </g>
-                <g id="chart-bars"></g>
-              </svg>
-              <div id="chart-tooltip" class="hidden absolute z-20 pointer-events-none rounded bg-surface-container-lowest border border-outline px-3 py-2 shadow-lg">
-                <p id="tooltip-day" class="font-mono text-mono-sm text-on-surface"></p>
-                <p id="tooltip-stats" class="font-body text-label-md text-on-surface-variant tabular-nums"></p>
-              </div>
-            </div>
-          </article>
-
-          <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
-            <article id="weather-summary" class="rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
-              <header class="flex items-center justify-between gap-2">
-                <h2 class="font-title text-title-md text-on-surface whitespace-nowrap" data-design-text-token="title-md">Hub Weather Summary</h2>
-                <span class="font-mono text-mono-sm text-on-surface-variant shrink-0" data-design-text-token="mono-sm">SAMPLE</span>
-              </header>
-              <div class="flex flex-col gap-gutter-sm">
-                <div class="flex items-center justify-between py-2 border-b border-outline-variant">
-                  <div>
-                    <p class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">JFK · New York</p>
-                    <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Wind 14 kt · Vis 10 mi</p>
-                  </div>
-                  <span class="font-mono text-mono-md text-on-time tabular-nums" data-design-text-token="mono-md">44°F</span>
+            <!-- Custom From -> To Global Route Search -->
+            <form id="hero-route-form" class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 relative z-20" autocomplete="off">
+              <div class="relative">
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-2.5 text-secondary text-base pointer-events-none" aria-hidden="true">flight_takeoff</span>
+                  <input id="hero-from-input" type="text" value="JFK · New York" placeholder="From (IATA or city)" aria-label="Origin airport or city" aria-autocomplete="list" aria-controls="hero-from-menu" class="w-full rounded bg-surface-container-lowest/90 border border-outline/60 pl-8 pr-2.5 py-2 font-mono text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
                 </div>
-                <div class="flex items-center justify-between py-2 border-b border-outline-variant">
-                  <div>
-                    <p class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">ORD · Chicago</p>
-                    <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Crosswind 22 kt · Light Snow</p>
-                  </div>
-                  <span class="font-mono text-mono-md text-delayed tabular-nums" data-design-text-token="mono-md">29°F</span>
-                </div>
-                <div class="flex items-center justify-between py-2">
-                  <div>
-                    <p class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">LAX · Los Angeles</p>
-                    <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Clear · Wind 6 kt</p>
-                  </div>
-                  <span class="font-mono text-mono-md text-on-time tabular-nums" data-design-text-token="mono-md">66°F</span>
-                </div>
+                <ul id="hero-from-menu" role="listbox" aria-label="Origin airport suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-56 overflow-y-auto rounded-md bg-surface-container-lowest border border-outline/70 shadow-2xl divide-y divide-outline/30"></ul>
               </div>
-            </article>
 
-            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-md flex-1">
-              <header class="flex flex-col gap-1">
-                <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Run Flight Prediction</h2>
-                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Score an upcoming departure for delay or cancellation risk.</p>
-              </header>
-              <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-end">
-                <a href="#predict" data-route="predict" class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
-                  <span data-design-text-token="label-lg">Predict Flight Status</span>
-                </a>
-              </footer>
-            </article>
+              <button id="hero-swap-btn" type="button" aria-label="Swap origin and destination" title="Swap origin and destination" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container border border-outline/60 text-on-surface-variant hover:text-secondary hover:border-secondary/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">swap_horiz</span>
+              </button>
+
+              <div class="relative">
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-2.5 text-on-time text-base pointer-events-none" aria-hidden="true">flight_land</span>
+                  <input id="hero-to-input" type="text" value="LAX · Los Angeles" placeholder="To (IATA or city)" aria-label="Destination airport or city" aria-autocomplete="list" aria-controls="hero-to-menu" class="w-full rounded bg-surface-container-lowest/90 border border-outline/60 pl-8 pr-2.5 py-2 font-mono text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+                </div>
+                <ul id="hero-to-menu" role="listbox" aria-label="Destination airport suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-56 overflow-y-auto rounded-md bg-surface-container-lowest border border-outline/70 shadow-2xl divide-y divide-outline/30"></ul>
+              </div>
+            </form>
+
+            <!-- Quick Global & India Route Presets -->
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Quick global and India routes">
+              <button type="button" data-hero-preset="JFK-LAX" class="px-2.5 py-1 rounded-sm font-mono text-[11px] bg-secondary/20 text-secondary border border-secondary/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">JFK→LAX</button>
+              <button type="button" data-hero-preset="DEL-BOM" class="px-2.5 py-1 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-outline/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">DEL→BOM</button>
+              <button type="button" data-hero-preset="DEL-LHR" class="px-2.5 py-1 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-outline/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">DEL→LHR</button>
+              <button type="button" data-hero-preset="BLR-SIN" class="px-2.5 py-1 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-outline/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">BLR→SIN</button>
+              <button type="button" data-hero-preset="BOM-DXB" class="px-2.5 py-1 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-outline/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">BOM→DXB</button>
+            </div>
           </div>
-        </section>
 
-        <!-- Recent Flights Table -->
-        <section id="flight-search" class="flex flex-col gap-gutter-md">
-          <div id="creator-update-banner" class="hidden rounded-lg bg-surface-container/85 backdrop-blur-md border border-secondary/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2" role="status">
-            <div class="flex items-center gap-2.5">
+          <!-- Optional Creator Schedule Update Banner -->
+          <div id="creator-update-banner" class="hidden rounded-lg bg-secondary/10 border border-secondary/40 px-4 py-3 flex items-center justify-between gap-gutter-md" role="status">
+            <div class="flex items-center gap-2">
               <span class="material-symbols-outlined text-secondary text-title-md" aria-hidden="true">campaign</span>
               <p class="font-body text-body-md text-on-surface">
-                <strong class="font-label text-secondary">Live Schedule Update:</strong>
+                <strong class="font-label text-secondary">Schedule Update:</strong>
                 <span id="creator-update-text">Updated by AeroPredict Operations.</span>
               </p>
             </div>
             <span id="creator-update-time" class="font-mono text-mono-sm text-secondary"></span>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <div>
-              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Recent Flights (Sample Schedule)</h2>
-              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Scheduled departures and estimated arrival status</p>
+          <!-- Matching Flights List -->
+          <div class="rounded-xl bg-surface-container/80 backdrop-blur-xl border border-outline/50 p-gutter-lg flex flex-col gap-3 shadow-xl">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-title text-title-md text-on-surface">Active &amp; Scheduled Flights</h3>
+              <span id="recent-flights-count" class="font-mono text-mono-sm text-on-surface-variant">Loading flights…</span>
             </div>
-            <div class="flex flex-wrap items-center gap-gutter-md">
-              <label class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">search</span>
-                <input id="flight-search-input" type="search" placeholder="Filter flight, airline, route..." aria-label="Filter recent flights" class="w-60 rounded bg-surface-container-lowest border border-outline pl-9 pr-3 py-1.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
-              </label>
-              <span id="recent-flights-count" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Showing 5 sample flights</span>
-            </div>
-          </div>
+            <p class="font-body text-label-md text-on-surface-variant">Click any flight below to track its route &amp; live aircraft position on the 3D globe.</p>
 
-          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-outline-variant bg-surface-container-low/80">
-                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Flight</span></th>
-                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Airline</span></th>
-                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Route</span></th>
-                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Scheduled Dep</span></th>
-                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Est. Arrival</span></th>
-                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-md">Status</span></th>
-                </tr>
-              </thead>
-              <tbody id="recent-flights-tbody" class="divide-y divide-outline-variant">
-                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap"><span data-design-text-token="mono-md">UA 418</span></td>
-                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap"><span data-design-text-token="body-md">United Airlines</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-md">JFK → LAX</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">08:40 EST</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">11:52 PST</span></td>
-                  <td class="px-4 py-3.5 whitespace-nowrap">
-                    <span data-component-id="badge-on-time" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md">
-                      <span class="w-1.5 h-1.5 rounded-full bg-on-time" aria-hidden="true"></span>
-                      <span data-design-text-token="label-md">On Time</span>
-                    </span>
-                  </td>
-                </tr>
-                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap"><span data-design-text-token="mono-md">AA 1204</span></td>
-                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap"><span data-design-text-token="body-md">American Airlines</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-md">ORD → SFO</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">09:15 CST</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-sm text-delayed tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">12:10 PST (+32m)</span></td>
-                  <td class="px-4 py-3.5 whitespace-nowrap">
-                    <span data-component-id="badge-delayed" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-delayed/15 border border-delayed/40 text-delayed font-label text-label-md">
-                      <span class="w-1.5 h-1.5 rounded-full bg-delayed" aria-hidden="true"></span>
-                      <span data-design-text-token="label-md">Delayed</span>
-                    </span>
-                  </td>
-                </tr>
-                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap"><span data-design-text-token="mono-md">DL 882</span></td>
-                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap"><span data-design-text-token="body-md">Delta Air Lines</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-md">ATL → BOS</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">10:05 EST</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">12:38 EST</span></td>
-                  <td class="px-4 py-3.5 whitespace-nowrap">
-                    <span data-component-id="badge-boarding" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-boarding/15 border border-boarding/40 text-boarding font-label text-label-md">
-                      <span class="w-1.5 h-1.5 rounded-full bg-boarding" aria-hidden="true"></span>
-                      <span data-design-text-token="label-md">Boarding</span>
-                    </span>
-                  </td>
-                </tr>
-                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap"><span data-design-text-token="mono-md">WN 2491</span></td>
-                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap"><span data-design-text-token="body-md">Southwest Airlines</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-md">DEN → ORD</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">11:20 MST</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-error-container tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">—</span></td>
-                  <td class="px-4 py-3.5 whitespace-nowrap">
-                    <span data-component-id="badge-cancelled" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-cancelled/20 border border-cancelled/50 text-on-error-container font-label text-label-md">
-                      <span class="w-1.5 h-1.5 rounded-full bg-cancelled" aria-hidden="true"></span>
-                      <span data-design-text-token="label-md">Cancelled</span>
-                    </span>
-                  </td>
-                </tr>
-                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap"><span data-design-text-token="mono-md">B6 615</span></td>
-                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface whitespace-nowrap"><span data-design-text-token="body-md">JetBlue Airways</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-md">BOS → MIA</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">12:30 EST</span></td>
-                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="mono-sm">15:54 EST</span></td>
-                  <td class="px-4 py-3.5 whitespace-nowrap">
-                    <span data-component-id="badge-on-time" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md">
-                      <span class="w-1.5 h-1.5 rounded-full bg-on-time" aria-hidden="true"></span>
-                      <span data-design-text-token="label-md">On Time</span>
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div id="flight-results-list" class="flex flex-col gap-2 max-h-[26rem] overflow-y-auto pr-1" role="list" aria-label="Searchable flights list"></div>
           </div>
         </section>
 
-        <!-- Popular Routes & Recent Predictions -->
-        <section id="popular-routes" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
-          <article class="rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
-            <header class="flex items-center justify-between">
-              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Popular Routes (Sample)</h2>
-              <span class="font-label text-label-md text-secondary" data-design-text-token="label-md">4 corridors</span>
-            </header>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-mono-md text-on-surface">JFK → LAX</span>
-                  <span class="font-label text-label-md text-on-time">86% OT</span>
-                </div>
-                <span class="font-body text-label-md text-on-surface-variant">2,475 mi · 42 flights</span>
+        <!-- Right Column: Real-Time 3D Globe Tracker & Live Telemetry -->
+        <section aria-label="Real-time 3D flight location globe" class="lg:col-span-7">
+          <div class="relative rounded-xl border border-outline/50 hover:border-secondary/50 bg-surface-container/85 backdrop-blur-xl shadow-2xl overflow-hidden transition-colors duration-surface-enter">
+            <!-- Top Flight Tracking Status Strip -->
+            <div class="px-4 py-3 bg-surface-container-low/95 border-b border-outline/40 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-secondary animate-pulse shrink-0" aria-hidden="true"></span>
+                <span id="tracker-flight-badge" class="font-mono text-xs font-semibold text-on-surface truncate">TRACKING UA 418 · JFK → LAX</span>
               </div>
-              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-mono-md text-on-surface">ORD → SFO</span>
-                  <span class="font-label text-label-md text-delayed">71% OT</span>
-                </div>
-                <span class="font-body text-label-md text-on-surface-variant">1,846 mi · 31 flights</span>
-              </div>
-              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-mono-md text-on-surface">ATL → MCO</span>
-                  <span class="font-label text-label-md text-on-time">89% OT</span>
-                </div>
-                <span class="font-body text-label-md text-on-surface-variant">404 mi · 54 flights</span>
-              </div>
-              <div class="rounded bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-1">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-mono-md text-on-surface">DEN → ORD</span>
-                  <span class="font-label text-label-md text-delayed">74% OT</span>
-                </div>
-                <span class="font-body text-label-md text-on-surface-variant">888 mi · 28 flights</span>
-              </div>
+              <span id="tracker-coords" class="font-mono text-[11px] text-secondary tabular-nums">38.90°N, 96.40°W</span>
             </div>
-          </article>
 
-          <article id="recent-predictions" class="rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
-            <header class="flex items-center justify-between">
-              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Recent Predictions</h2>
-              <a href="#predict" data-route="predict" class="font-label text-label-md text-secondary hover:underline">New Prediction</a>
-            </header>
-            <div class="flex flex-col divide-y divide-outline-variant">
-              <div class="py-2.5 flex items-center justify-between gap-2">
-                <div>
-                  <p class="font-mono text-mono-md text-on-surface">UA 418 · JFK → LAX</p>
-                  <p class="font-body text-label-md text-on-surface-variant">Sample inference · Dec 5, 08:12</p>
-                </div>
-                <span class="font-label text-label-md text-on-time">On Time</span>
+            <!-- Interactive 3D Flight Globe Viewport -->
+            <div id="hero-globe-viewport" class="relative h-80 sm:h-96 md:h-[27rem] w-full overflow-hidden bg-[#030A16]">
+              <canvas id="hero-globe-canvas" class="w-full h-full block touch-none select-none" aria-label="Interactive 3D Earth flight route globe"></canvas>
+              <img id="hero-map-fallback" src="./aeropredict_flight_intelligence_platform/assets/hero_corridor_map.jpg" alt="Dark aviation radar fallback map" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none">
+
+              <div class="absolute bottom-3 left-3 pointer-events-none">
+                <span class="px-2 py-0.5 rounded-sm bg-surface-container-lowest/80 border border-outline/40 font-mono text-[10px] text-on-surface-variant">Drag globe · Scroll to zoom</span>
               </div>
-              <div class="py-2.5 flex items-center justify-between gap-2">
-                <div>
-                  <p class="font-mono text-mono-md text-on-surface">AA 1204 · ORD → SFO</p>
-                  <p class="font-body text-label-md text-on-surface-variant">Sample inference · Dec 5, 07:48</p>
-                </div>
-                <span class="font-label text-label-md text-delayed">Delayed (~25m)</span>
-              </div>
-              <div class="py-2.5 flex items-center justify-between gap-2">
-                <div>
-                  <p class="font-mono text-mono-md text-on-surface">WN 2491 · DEN → ORD</p>
-                  <p class="font-body text-label-md text-on-surface-variant">Sample inference · Dec 5, 06:55</p>
-                </div>
-                <span class="font-label text-label-md text-on-error-container">High Cancel Risk</span>
+
+              <div class="absolute bottom-3 right-3 flex items-center gap-1" role="group" aria-label="Globe view controls">
+                <button id="hero-globe-recenter" type="button" title="Center globe on active flight" aria-label="Center globe on active flight" class="w-8 h-8 rounded bg-surface-container-lowest/85 hover:bg-surface-container border border-outline/50 text-on-surface-variant hover:text-secondary flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">my_location</span>
+                </button>
+                <button id="hero-globe-zoom-in" type="button" title="Zoom in" aria-label="Zoom in globe" class="w-8 h-8 rounded bg-surface-container-lowest/85 hover:bg-surface-container border border-outline/50 text-on-surface hover:text-secondary font-mono text-sm flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">+</button>
+                <button id="hero-globe-zoom-out" type="button" title="Zoom out" aria-label="Zoom out globe" class="w-8 h-8 rounded bg-surface-container-lowest/85 hover:bg-surface-container border border-outline/50 text-on-surface hover:text-secondary font-mono text-sm flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">−</button>
               </div>
             </div>
-          </article>
+
+            <!-- Live Flight & Airport Weather Footer -->
+            <div class="p-gutter-md bg-surface-container-low/95 backdrop-blur-md border-t border-outline/40 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <i data-lucide="navigation" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+                  <span id="hero-route-label" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">JFK → LAX</span>
+                  <span id="hero-route-subtitle" class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">2,475 mi · ~5h 21m est.</span>
+                </div>
+                <span id="hero-status-badge" data-component-id="badge-on-time" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md">
+                  <span id="hero-status-dot" class="w-1.5 h-1.5 rounded-full bg-on-time" aria-hidden="true"></span>
+                  <span id="hero-status-text" data-design-text-token="label-md">Model Ready</span>
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 pt-2 border-t border-outline/30 items-stretch">
+                <div class="rounded bg-surface-container-lowest/75 px-3 py-2 border border-outline/30 flex items-center justify-between gap-2">
+                  <span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Origin</span>
+                  <span id="hero-origin-wx" class="font-mono text-[12px] text-on-surface tabular-nums truncate">JFK · 52°F · 9 kt</span>
+                </div>
+                <div class="rounded bg-surface-container-lowest/75 px-3 py-2 border border-outline/30 flex items-center justify-between gap-2">
+                  <span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Dest</span>
+                  <span id="hero-dest-wx" class="font-mono text-[12px] text-on-surface tabular-nums truncate">LAX · 68°F · 6 kt</span>
+                </div>
+                <div class="rounded bg-surface-container-lowest/75 px-3 py-2 border border-outline/30 flex items-center justify-between gap-2">
+                  <span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Flight</span>
+                  <span id="tracker-telemetry" class="font-mono text-[12px] text-secondary tabular-nums truncate">FL360 · 478 kt</span>
+                </div>
+                <button id="hero-predict-route-btn" type="button" class="rounded bg-primary/90 hover:bg-primary border border-secondary/40 px-3 py-2 font-label text-label-md text-on-primary inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">
+                  <span>Predict Delay</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
 
@@ -883,6 +579,11 @@
                     <option value="DL">Delta Air Lines (DL)</option>
                     <option value="WN">Southwest Airlines (WN)</option>
                     <option value="B6">JetBlue Airways (B6)</option>
+                    <option value="AI">Air India (AI)</option>
+                    <option value="6E">IndiGo (6E)</option>
+                    <option value="BA">British Airways (BA)</option>
+                    <option value="EK">Emirates (EK)</option>
+                    <option value="SQ">Singapore Airlines (SQ)</option>
                   </select>
                 </label>
 
