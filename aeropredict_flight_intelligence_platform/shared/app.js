@@ -1737,6 +1737,48 @@
     updateRoute(originAirport, destAirport);
   })();
 
+  // ---------------------------------------------------------------------------
+  // 9. Landing Hero Volumetric Clouds Background (Vanta.CLOUDS)
+  // ---------------------------------------------------------------------------
+  (function initVantaClouds() {
+    var cloudsEl = document.getElementById('vanta-clouds-bg');
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!cloudsEl || prefersReduced || !window.VANTA || !window.VANTA.CLOUDS) return;
+
+    var vantaEffect = null;
+    try {
+      vantaEffect = window.VANTA.CLOUDS({
+        el: cloudsEl,
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        speed: 1.80,
+        backgroundColor: 0x040d1a,
+        skyColor: 0x071a36,
+        cloudColor: 0x1b3a63,
+        cloudShadowColor: 0x040d1a,
+        sunColor: 0x38bdf8,
+        sunGlareColor: 0x2563eb,
+        sunlightColor: 0x60a5fa
+      });
+    } catch (e) {
+      vantaEffect = null;
+    }
+
+    if (vantaEffect) {
+      window.addEventListener('hashchange', function () {
+        if (currentView === 'landing' && vantaEffect.resize) {
+          setTimeout(function () { vantaEffect.resize(); }, 60);
+        }
+      });
+      window.addEventListener('beforeunload', function () {
+        if (vantaEffect && vantaEffect.destroy) vantaEffect.destroy();
+      });
+    }
+  })();
+
   // Initial route sync
   syncFromHash();
 })();

@@ -11,6 +11,8 @@
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r121/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.clouds.min.js"></script>
   <style>
     .material-symbols-outlined {
       display: inline-block;
@@ -135,8 +137,10 @@
     <!-- VIEW 1: LANDING PAGE (HERO + CREATOR LOGIN)                         -->
     <!-- =================================================================== -->
     <main id="view-landing" data-view="landing" class="flex-1 flex flex-col justify-center">
-      <section class="relative overflow-hidden flex-1 flex items-center bg-surface-container-lowest">
-        <div class="max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-xl py-section md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+      <section id="landing-hero-section" class="relative overflow-hidden flex-1 flex items-center bg-surface-container-lowest">
+        <div id="vanta-clouds-bg" class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
+        <div class="absolute inset-0 z-0 bg-gradient-to-r from-[#040D1A]/75 via-[#071426]/45 to-[#040D1A]/35 pointer-events-none" aria-hidden="true"></div>
+        <div class="relative z-10 max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-xl py-section md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
           <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
             <div class="animate-enter inline-flex items-center gap-gutter-sm self-start px-3 py-1.5 rounded-sm bg-surface-container/80 backdrop-blur-md border border-outline/50 hover:border-secondary/60 transition-colors duration-state-change">
               <i data-lucide="radar" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
