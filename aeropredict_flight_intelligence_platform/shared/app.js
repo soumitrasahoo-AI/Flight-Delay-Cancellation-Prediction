@@ -722,6 +722,184 @@
     }
   })();
 
+  // ---------------------------------------------------------------------------
+  // 8. Landing Hero Interactive Corridor & Live Hub Weather API (Open-Meteo)
+  // ---------------------------------------------------------------------------
+  (function initHeroRadar() {
+    var arcEl = document.getElementById('hero-corridor-arc');
+    var originDot = document.getElementById('hero-origin-dot');
+    var destDot = document.getElementById('hero-dest-dot');
+    var originLabel = document.getElementById('hero-origin-label');
+    var destLabel = document.getElementById('hero-dest-label');
+    var routeLabel = document.getElementById('hero-route-label');
+    var routeSubtitle = document.getElementById('hero-route-subtitle');
+    var originWxEl = document.getElementById('hero-origin-wx');
+    var destWxEl = document.getElementById('hero-dest-wx');
+    var apiDot = document.getElementById('hero-api-dot');
+    var apiLabel = document.getElementById('hero-api-label');
+    var statusBadge = document.getElementById('hero-status-badge');
+    var statusDot = document.getElementById('hero-status-dot');
+    var statusText = document.getElementById('hero-status-text');
+    var buttons = document.querySelectorAll('[data-hero-corridor]');
+
+    if (!arcEl || !buttons.length) return;
+
+    var hubs = {
+      JFK: { lat: 40.6413, lon: -73.7781, x: 383, y: 154, lx: 392, ly: 158, sample: { temp: 52, wind: 9, code: 1 } },
+      LAX: { lat: 33.9416, lon: -118.4085, x: 219, y: 184, lx: 187, ly: 188, sample: { temp: 68, wind: 6, code: 0 } },
+      ORD: { lat: 41.9742, lon: -87.9073, x: 337, y: 152, lx: 330, ly: 141, sample: { temp: 44, wind: 13, code: 3 } },
+      SFO: { lat: 37.6213, lon: -122.3790, x: 208, y: 162, lx: 175, ly: 165, sample: { temp: 59, wind: 11, code: 2 } },
+      ATL: { lat: 33.6407, lon: -84.4277, x: 350, y: 184, lx: 342, ly: 199, sample: { temp: 61, wind: 7, code: 1 } },
+      BOS: { lat: 42.3656, lon: -71.0096, x: 394, y: 144, lx: 403, ly: 144, sample: { temp: 48, wind: 14, code: 3 } },
+      DEN: { lat: 39.8561, lon: -104.6737, x: 272, y: 164, lx: 256, ly: 179, sample: { temp: 46, wind: 10, code: 2 } }
+    };
+
+    var hubOrder = ['JFK', 'LAX', 'ORD', 'SFO', 'ATL', 'BOS', 'DEN'];
+
+    var corridors = {
+      'JFK-LAX': { from: 'JFK', to: 'LAX', path: 'M 383 154 Q 300 105 219 184', distNm: '2,144 NM' },
+      'ORD-SFO': { from: 'ORD', to: 'SFO', path: 'M 337 152 Q 272 112 208 162', distNm: '1,604 NM' },
+      'ATL-BOS': { from: 'ATL', to: 'BOS', path: 'M 350 184 Q 360 154 394 144', distNm: '822 NM' },
+      'DEN-ORD': { from: 'DEN', to: 'ORD', path: 'M 272 164 Q 304 132 337 152', distNm: '771 NM' }
+    };
+
+    var activeCorridorKey = 'JFK-LAX';
+    var isLive = false;
+    var liveWeather = {};
+
+    function describeWmo(code) {
+      if (code === 0 || code === 1) return 'Clear';
+      if (code === 2 || code === 3) return 'Cloudy';
+      if (code === 45 || code === 48) return 'Fog';
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'Rain';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'Snow';
+      if (code >= 95) return 'Storm';
+      return 'VFR';
+    }
+
+    function computeRisk(origWx, destWx) {
+      var maxWind = Math.max(origWx.wind, destWx.wind);
+      var maxCode = Math.max(origWx.code, destWx.code);
+      if (maxCode >= 95 || maxCode === 45 || maxCode === 48 || maxWind >= 24) {
+        return {
+          label: 'Adverse WX Alert',
+          badge: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-cancelled/15 border border-cancelled/40 text-cancelled font-label text-label-md',
+          dot: 'w-1.5 h-1.5 rounded-full bg-cancelled'
+        };
+      }
+      if (maxCode >= 51 || maxWind >= 15) {
+        return {
+          label: 'Moderate WX Factor',
+          badge: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-delayed/15 border border-delayed/40 text-delayed font-label text-label-md',
+          dot: 'w-1.5 h-1.5 rounded-full bg-delayed'
+        };
+      }
+      return {
+        label: 'Favorable WX',
+        badge: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md',
+        dot: 'w-1.5 h-1.5 rounded-full bg-on-time'
+      };
+    }
+
+    function formatWx(code, wx) {
+      return code + ' · ' + Math.round(wx.temp) + '°F · ' + Math.round(wx.wind) + ' kt · ' + describeWmo(wx.code);
+    }
+
+    function renderCorridor(key) {
+      var cfg = corridors[key];
+      if (!cfg) return;
+      activeCorridorKey = key;
+
+      var orig = hubs[cfg.from];
+      var dest = hubs[cfg.to];
+      var origWx = isLive && liveWeather[cfg.from] ? liveWeather[cfg.from] : orig.sample;
+      var destWx = isLive && liveWeather[cfg.to] ? liveWeather[cfg.to] : dest.sample;
+
+      arcEl.setAttribute('d', cfg.path);
+      originDot.setAttribute('cx', String(orig.x));
+      originDot.setAttribute('cy', String(orig.y));
+      destDot.setAttribute('cx', String(dest.x));
+      destDot.setAttribute('cy', String(dest.y));
+
+      originLabel.setAttribute('x', String(orig.lx));
+      originLabel.setAttribute('y', String(orig.ly));
+      originLabel.textContent = cfg.from;
+
+      destLabel.setAttribute('x', String(dest.lx));
+      destLabel.setAttribute('y', String(dest.ly));
+      destLabel.textContent = cfg.to;
+
+      routeLabel.textContent = cfg.from + ' → ' + cfg.to;
+      routeSubtitle.textContent = isLive ? ('Live METAR Feed · ' + cfg.distNm) : ('Sample Corridor Telemetry · ' + cfg.distNm);
+
+      originWxEl.textContent = formatWx(cfg.from, origWx);
+      destWxEl.textContent = formatWx(cfg.to, destWx);
+
+      if (isLive) {
+        var risk = computeRisk(origWx, destWx);
+        statusBadge.className = risk.badge;
+        statusDot.className = risk.dot;
+        statusText.textContent = risk.label;
+      } else {
+        statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md';
+        statusDot.className = 'w-1.5 h-1.5 rounded-full bg-on-time';
+        statusText.textContent = 'Model Ready';
+      }
+
+      buttons.forEach(function (btn) {
+        var active = btn.getAttribute('data-hero-corridor') === key;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? 'px-2 py-0.5 rounded-sm font-mono text-[11px] bg-secondary/20 text-secondary border border-secondary/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary'
+          : 'px-2 py-0.5 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-transparent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary';
+      });
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        renderCorridor(btn.getAttribute('data-hero-corridor'));
+      });
+    });
+
+    renderCorridor(activeCorridorKey);
+
+    var lats = hubOrder.map(function (c) { return hubs[c].lat; }).join(',');
+    var lons = hubOrder.map(function (c) { return hubs[c].lon; }).join(',');
+    var apiUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats +
+      '&longitude=' + lons +
+      '&current=temperature_2m,wind_speed_10m,weather_code&temperature_unit=fahrenheit&wind_speed_unit=kn';
+
+    fetch(apiUrl)
+      .then(function (r) {
+        if (!r.ok) throw new Error('Weather API status ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        if (!Array.isArray(data) || data.length !== hubOrder.length) {
+          throw new Error('Unexpected weather payload');
+        }
+        hubOrder.forEach(function (code, idx) {
+          var cur = data[idx] && data[idx].current;
+          if (!cur) return;
+          liveWeather[code] = {
+            temp: Number(cur.temperature_2m),
+            wind: Number(cur.wind_speed_10m),
+            code: Number(cur.weather_code)
+          };
+        });
+        isLive = true;
+        if (apiLabel) apiLabel.textContent = 'Live Weather API · Open-Meteo';
+        if (apiDot) apiDot.className = 'w-1.5 h-1.5 rounded-full bg-on-time';
+        renderCorridor(activeCorridorKey);
+      })
+      .catch(function () {
+        isLive = false;
+        if (apiLabel) apiLabel.textContent = 'Sample Corridor Telemetry';
+        if (apiDot) apiDot.className = 'w-1.5 h-1.5 rounded-full bg-secondary';
+        renderCorridor(activeCorridorKey);
+      });
+  })();
+
   // Initial route sync
   syncFromHash();
 })();

@@ -174,24 +174,77 @@
           <!-- Aviation Visual Frame -->
           <div class="lg:col-span-6 animate-enter animate-enter-delay-2">
             <div class="group relative rounded-xl overflow-hidden border border-outline/50 hover:border-secondary/50 bg-surface-container/80 backdrop-blur-xl shadow-2xl transition-colors duration-surface-enter">
-              <div class="relative overflow-hidden">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCYOMF4QUFUaIS-qrdpw5m_JNPu0HSFIA1QEHnp1m3hSCKnw-KbH3iWytBQTwt9ZZC478QC8f9rMsEB_5_yBWO8IsxJEjIL25-v533aFhte2fiTfMZ2Ux7MyUbouzhWnjKw98cZGYj4SwTOko7rgfhUcDYOGDBJovj-ZqDEnRT0gIIzWPSUQiFi9mlDcXpHra7PH1tAqqDwozODYqrNWHNO0yNaPixFHOAYQRPoinVKDZOjPqsrAdJef6gB7dkMEeA" alt="High-precision commercial aviation great-circle flight corridors across North American hub airports" class="w-full h-64 sm:h-72 md:h-96 object-cover group-hover:scale-[1.02] transition-transform duration-surface-enter ease-surface-enter">
-                <svg viewBox="0 0 600 320" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                  <path d="M 110 190 Q 300 70 490 155" fill="none" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.75" class="flight-arc"></path>
-                  <circle cx="110" cy="190" r="4" fill="#38BDF8"></circle>
-                  <circle cx="490" cy="155" r="4" fill="#22C55E"></circle>
+              <div class="relative aspect-video w-full overflow-hidden bg-surface-container-lowest">
+                <img src="./aeropredict_flight_intelligence_platform/assets/hero_corridor_map.jpg" alt="Dark North American aviation radar map displaying active great-circle flight corridors between major hub airports" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-surface-enter ease-surface-enter">
+                <div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-transparent to-surface-container-lowest/45 pointer-events-none" aria-hidden="true"></div>
+
+                <!-- Interactive Great-Circle Corridor Overlay -->
+                <svg viewBox="0 0 600 338" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                  <!-- Secondary hub network paths -->
+                  <path d="M 383 154 Q 300 105 219 184" fill="none" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.18"></path>
+                  <path d="M 337 152 Q 272 112 208 162" fill="none" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.18"></path>
+                  <path d="M 350 184 Q 360 154 394 144" fill="none" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.18"></path>
+                  <path d="M 272 164 Q 304 132 337 152" fill="none" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.18"></path>
+
+                  <!-- Hub Reference Nodes -->
+                  <circle cx="208" cy="162" r="2.5" fill="#94A3B8" fill-opacity="0.65"></circle>
+                  <circle cx="219" cy="184" r="2.5" fill="#94A3B8" fill-opacity="0.65"></circle>
+                  <circle cx="272" cy="164" r="2.5" fill="#94A3B8" fill-opacity="0.65"></circle>
+                  <circle cx="337" cy="152" r="2.5" fill="#94A3B8" fill-opacity="0.65"></circle>
+                  <circle cx="350" cy="184" r="2.5" fill="#94A3B8" fill-opacity="0.65"></circle>
+                  <circle cx="383" cy="154" r="2.5" fill="#94A3B8" fill-opacity="0.65"></circle>
+                  <circle cx="394" cy="144" r="2.5" fill="#94A3B8" fill-opacity="0.65"></circle>
+
+                  <!-- Active Corridor Arc -->
+                  <path id="hero-corridor-arc" d="M 383 154 Q 300 105 219 184" fill="none" stroke="#38BDF8" stroke-width="2.25" stroke-opacity="0.88" class="flight-arc"></path>
+                  <circle id="hero-origin-dot" cx="383" cy="154" r="5" fill="#38BDF8"></circle>
+                  <circle id="hero-dest-dot" cx="219" cy="184" r="5" fill="#22C55E"></circle>
+
+                  <!-- Hub IATA Labels -->
+                  <text id="hero-origin-label" x="392" y="158" fill="#E2E8F0" font-size="11" font-family="JetBrains Mono, monospace" font-weight="600">JFK</text>
+                  <text id="hero-dest-label" x="187" y="188" fill="#E2E8F0" font-size="11" font-family="JetBrains Mono, monospace" font-weight="600">LAX</text>
                 </svg>
-              </div>
-              <div class="p-gutter-md bg-surface-container-low/95 backdrop-blur-md border-t border-outline/40 flex flex-wrap items-center justify-between gap-gutter-md">
-                <div class="flex items-center gap-gutter-sm">
-                  <i data-lucide="navigation" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
-                  <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">JFK → LAX</span>
-                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sample Corridor Telemetry</span>
+
+                <!-- Top HUD Controls -->
+                <div class="absolute top-3 inset-x-3 flex flex-wrap items-center justify-between gap-2">
+                  <span id="hero-api-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface-container-lowest/85 backdrop-blur-md border border-outline/50 text-on-surface-variant font-mono text-[11px]">
+                    <span id="hero-api-dot" class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" aria-hidden="true"></span>
+                    <span id="hero-api-label">Syncing Live Weather API…</span>
+                  </span>
+
+                  <div class="inline-flex items-center gap-1 p-1 rounded bg-surface-container-lowest/85 backdrop-blur-md border border-outline/50" role="group" aria-label="Select hub flight corridor">
+                    <button type="button" data-hero-corridor="JFK-LAX" aria-pressed="true" class="px-2 py-0.5 rounded-sm font-mono text-[11px] bg-secondary/20 text-secondary border border-secondary/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">JFK→LAX</button>
+                    <button type="button" data-hero-corridor="ORD-SFO" aria-pressed="false" class="px-2 py-0.5 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-transparent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">ORD→SFO</button>
+                    <button type="button" data-hero-corridor="ATL-BOS" aria-pressed="false" class="px-2 py-0.5 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-transparent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">ATL→BOS</button>
+                    <button type="button" data-hero-corridor="DEN-ORD" aria-pressed="false" class="px-2 py-0.5 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-transparent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">DEN→ORD</button>
+                  </div>
                 </div>
-                <span data-component-id="badge-on-time" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md">
-                  <span class="w-1.5 h-1.5 rounded-full bg-on-time" aria-hidden="true"></span>
-                  <span data-design-text-token="label-md">Model Ready</span>
-                </span>
+              </div>
+
+              <!-- Live Telemetry Footer -->
+              <div class="p-gutter-md bg-surface-container-low/95 backdrop-blur-md border-t border-outline/40 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <i data-lucide="navigation" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+                    <span id="hero-route-label" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">JFK → LAX</span>
+                    <span id="hero-route-subtitle" class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sample Corridor Telemetry</span>
+                  </div>
+                  <span id="hero-status-badge" data-component-id="badge-on-time" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md">
+                    <span id="hero-status-dot" class="w-1.5 h-1.5 rounded-full bg-on-time" aria-hidden="true"></span>
+                    <span id="hero-status-text" data-design-text-token="label-md">Model Ready</span>
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-outline/30">
+                  <div class="rounded bg-surface-container-lowest/70 px-3 py-2 border border-outline/30 flex items-center justify-between gap-2">
+                    <span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Origin WX</span>
+                    <span id="hero-origin-wx" class="font-mono text-[12px] text-on-surface tabular-nums">JFK · 52°F · 9 kt</span>
+                  </div>
+                  <div class="rounded bg-surface-container-lowest/70 px-3 py-2 border border-outline/30 flex items-center justify-between gap-2">
+                    <span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Dest WX</span>
+                    <span id="hero-dest-wx" class="font-mono text-[12px] text-on-surface tabular-nums">LAX · 68°F · 6 kt</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
