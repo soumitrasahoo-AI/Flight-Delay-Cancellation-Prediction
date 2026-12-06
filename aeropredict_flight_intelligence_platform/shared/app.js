@@ -7,8 +7,8 @@
     window.lucide.createIcons();
   }
 
-  var VALID_VIEWS = { login: true, landing: true, dashboard: true, predict: true };
-  var currentView = 'login';
+  var VALID_VIEWS = { landing: true, dashboard: true, predict: true };
+  var currentView = 'landing';
 
   // =========================================================================
   // Loading Overlay Helper (used for backend API calls)
@@ -51,9 +51,8 @@
   }
 
   // =========================================================================
-  // Single-Website Router (#login -> #landing -> #dashboard -> #predict)
+  // Single-Website Router (#landing -> #dashboard -> #predict)
   // =========================================================================
-  var viewLogin = document.getElementById('view-login');
   var viewLanding = document.getElementById('view-landing');
   var appShell = document.getElementById('app-shell');
   var viewDashboard = document.getElementById('view-dashboard');
@@ -91,12 +90,9 @@
   }
 
   function showView(viewName, scrollTargetId, updateHash) {
-    if (!VALID_VIEWS[viewName]) viewName = 'login';
+    if (!VALID_VIEWS[viewName]) viewName = 'landing';
     currentView = viewName;
     closeDrawers();
-
-    viewLogin.classList.toggle('hidden', viewName !== 'login');
-    viewLogin.classList.toggle('flex', viewName === 'login');
 
     viewLanding.classList.toggle('hidden', viewName !== 'landing');
     viewLanding.classList.toggle('flex', viewName === 'landing');
@@ -128,7 +124,6 @@
     }
 
     var titles = {
-      login: 'Sign In or Create Account — AeroPredict',
       landing: 'AeroPredict — Flight Delay & Cancellation Prediction Platform',
       dashboard: 'Overview — AeroPredict',
       predict: 'Predict Delay — AeroPredict'
@@ -188,7 +183,7 @@
     } else if (hash === 'flight-search' || hash === 'weather-summary' || hash === 'popular-routes' || hash === 'recent-predictions' || hash === 'delay-trends') {
       showView('dashboard', hash, false);
     } else {
-      showView('login', null, false);
+      showView('landing', null, false);
     }
   }
 
@@ -196,132 +191,7 @@
   window.addEventListener('popstate', syncFromHash);
 
   // =========================================================================
-  // View 1: Login / Sign Up Handlers
-  // =========================================================================
-  (function initAuthView() {
-    var btnLogin = document.getElementById('tab-btn-login');
-    var btnSignup = document.getElementById('tab-btn-signup');
-    var panelLogin = document.getElementById('panel-login');
-    var panelSignup = document.getElementById('panel-signup');
-
-    function showTab(mode) {
-      var isLogin = mode === 'login';
-      btnLogin.setAttribute('aria-selected', isLogin ? 'true' : 'false');
-      btnSignup.setAttribute('aria-selected', isLogin ? 'false' : 'true');
-      btnLogin.classList.toggle('bg-primary', isLogin);
-      btnLogin.classList.toggle('text-on-primary', isLogin);
-      btnLogin.classList.toggle('text-on-surface-variant', !isLogin);
-      btnSignup.classList.toggle('bg-primary', !isLogin);
-      btnSignup.classList.toggle('text-on-primary', !isLogin);
-      btnSignup.classList.toggle('text-on-surface-variant', isLogin);
-      panelLogin.classList.toggle('hidden', !isLogin);
-      panelLogin.classList.toggle('flex', isLogin);
-      panelSignup.classList.toggle('hidden', isLogin);
-      panelSignup.classList.toggle('flex', !isLogin);
-    }
-
-    if (btnLogin) btnLogin.addEventListener('click', function () { showTab('login'); });
-    if (btnSignup) btnSignup.addEventListener('click', function () { showTab('signup'); });
-
-    document.querySelectorAll('.pwd-toggle').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var target = document.getElementById(btn.getAttribute('data-toggle-pwd'));
-        if (!target) return;
-        var isPwd = target.type === 'password';
-        target.type = isPwd ? 'text' : 'password';
-        btn.setAttribute('aria-label', isPwd ? 'Hide password' : 'Show password');
-      });
-    });
-
-    var loginForm = document.getElementById('panel-login');
-    var loginErr = document.getElementById('login-error');
-    var loginBtn = document.getElementById('login-submit-btn');
-    if (loginForm) {
-      loginForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        loginErr.classList.add('hidden');
-        var email = document.getElementById('login-email').value.trim();
-        var pwd = document.getElementById('login-password').value;
-        if (!email || !pwd) {
-          loginErr.textContent = 'Please enter both your email address and password.';
-          loginErr.classList.remove('hidden');
-          return;
-        }
-        loginBtn.disabled = true;
-        loginBtn.textContent = 'Verifying...';
-        fetch(window.AEROPREDICT_API_BASE + '/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ email: email, password: pwd })
-        })
-          .then(function (r) {
-            if (r.status === 401) throw new Error('Incorrect email or password.');
-            if (!r.ok) throw new Error('Authentication server unavailable.');
-            showView('landing', null, true);
-          })
-          .catch(function (ex) {
-            loginErr.textContent = ex.message || 'Authentication server unavailable. Start backend /api/auth/login.';
-            loginErr.classList.remove('hidden');
-          })
-          .finally(function () {
-            loginBtn.disabled = false;
-            loginBtn.textContent = 'Verify & Log In';
-          });
-      });
-    }
-
-    var signupForm = document.getElementById('panel-signup');
-    var signupFb = document.getElementById('signup-feedback');
-    var signupBtn = document.getElementById('signup-submit-btn');
-    if (signupForm) {
-      signupForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        signupFb.classList.add('hidden');
-        var name = document.getElementById('signup-name').value.trim();
-        var email = document.getElementById('signup-email').value.trim();
-        var pwd = document.getElementById('signup-password').value;
-        var confirm = document.getElementById('signup-confirm').value;
-        if (!name || !email || pwd.length < 8) {
-          signupFb.textContent = 'Provide your name, a valid email, and a password of at least 8 characters.';
-          signupFb.classList.remove('hidden');
-          return;
-        }
-        if (pwd !== confirm) {
-          signupFb.textContent = 'Passwords do not match.';
-          signupFb.classList.remove('hidden');
-          return;
-        }
-        signupBtn.disabled = true;
-        signupBtn.textContent = 'Creating account...';
-        fetch(window.AEROPREDICT_API_BASE + '/api/auth/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ name: name, email: email, password: pwd })
-        })
-          .then(function (r) {
-            if (r.status === 409) throw new Error('An account with this email already exists. Use Log In.');
-            if (!r.ok) throw new Error('Registration server unavailable.');
-            return r.json();
-          })
-          .then(function () {
-            showView('landing', null, true);
-          })
-          .catch(function (ex) {
-            signupFb.textContent = ex.message || 'Registration server unavailable. Start backend /api/auth/register.';
-            signupFb.classList.remove('hidden');
-          })
-          .finally(function () {
-            signupBtn.disabled = false;
-            signupBtn.textContent = 'Create Account & Sign In';
-          });
-      });
-    }
-  })();
-
-  // =========================================================================
-  // View 2: Landing Page Interactions & Plane Cursor
+  // View 1: Landing Page Interactions & Plane Cursor
   // =========================================================================
   (function initLandingView() {
     if (mobileMenuBtn && mobileNavEl) {

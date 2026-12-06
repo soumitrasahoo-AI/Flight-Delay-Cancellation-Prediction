@@ -12,10 +12,9 @@ A Machine Learning project to predict flight delays and cancellations using airl
 
 ### Page Sequence (Inside `index.html`)
 
-1. **Login / Sign Up** (`#login`)
-2. **Landing Page** (`#landing`)
-3. **Main Dashboard** (`#dashboard`)
-4. **Predict Delay** (`#predict`)
+1. **Landing Page** (`#landing`) — Entry view, includes **Creator Login** modal
+2. **Main Dashboard** (`#dashboard`)
+3. **Predict Delay** (`#predict`)
 
 ### Preview Locally
 

@@ -87,139 +87,9 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 1: USER LOGIN / SIGN UP                                          -->
+  <!-- VIEW 1: LANDING PAGE (WITH CREATOR LOGIN)                             -->
   <!-- ===================================================================== -->
-  <div id="view-login" data-view="login" class="min-h-screen flex flex-col justify-between p-gutter-md sm:p-gutter-xl">
-    <header class="max-w-md w-full mx-auto flex items-center justify-between pt-2">
-      <a href="#landing" data-route="landing" class="inline-flex items-center gap-2 font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
-        <i data-lucide="compass" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
-        <span data-design-text-token="label-lg">Explore AeroPredict</span>
-      </a>
-      <div class="flex items-center gap-2">
-        <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-primary text-on-primary">
-          <i data-lucide="plane-takeoff" class="w-4 h-4" aria-hidden="true"></i>
-        </span>
-        <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">AeroPredict</span>
-      </div>
-    </header>
-
-    <main class="max-w-md w-full mx-auto my-auto py-gutter-xl">
-      <section class="rounded-xl bg-surface-container/85 backdrop-blur-xl border border-outline/50 p-gutter-xl shadow-2xl flex flex-col gap-gutter-lg">
-        <div class="flex flex-col gap-1">
-          <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">STEP 1 OF 4 · ACCOUNT ACCESS</span>
-          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Passenger &amp; Analyst Access</h1>
-          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
-            Verify your email and password to access your saved flights, or create a new AeroPredict account.
-          </p>
-        </div>
-
-        <!-- Segmented Log In / Sign Up Tabs -->
-        <div role="tablist" aria-label="Account authentication mode" class="grid grid-cols-2 gap-1 p-1 rounded bg-surface-container-lowest border border-outline-variant">
-          <button id="tab-btn-login" role="tab" aria-selected="true" aria-controls="panel-login" type="button" class="px-3 py-2 rounded-sm bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change">
-            <span data-design-text-token="label-lg">Log In</span>
-          </button>
-          <button id="tab-btn-signup" role="tab" aria-selected="false" aria-controls="panel-signup" type="button" class="px-3 py-2 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
-            <span data-design-text-token="label-lg">Sign Up</span>
-          </button>
-        </div>
-
-        <!-- PANEL 1: Log In -->
-        <form id="panel-login" role="tabpanel" aria-labelledby="tab-btn-login" class="flex flex-col gap-gutter-md" novalidate>
-          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email address</span>
-            <div class="relative flex items-center">
-              <i data-lucide="mail" class="w-4 h-4 absolute left-3 text-on-surface-variant pointer-events-none" aria-hidden="true"></i>
-              <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
-            </div>
-          </label>
-
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</span>
-            <div class="relative flex items-center">
-              <i data-lucide="lock" class="w-4 h-4 absolute left-3 text-on-surface-variant pointer-events-none" aria-hidden="true"></i>
-              <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password" class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-11 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
-              <button type="button" data-toggle-pwd="login-password" aria-label="Show password" class="pwd-toggle absolute right-2.5 inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-on-surface">
-                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
-              </button>
-            </div>
-          </label>
-
-          <p id="login-error" role="alert" class="hidden rounded bg-cancelled/20 border border-cancelled/50 px-3 py-2 font-body text-label-md text-on-error-container"></p>
-
-          <button id="login-submit-btn" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
-            <span data-design-text-token="label-lg">Verify &amp; Log In</span>
-          </button>
-        </form>
-
-        <!-- PANEL 2: Sign Up -->
-        <form id="panel-signup" role="tabpanel" aria-labelledby="tab-btn-signup" class="hidden flex-col gap-gutter-md" novalidate>
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full name</span>
-            <div class="relative flex items-center">
-              <i data-lucide="user" class="w-4 h-4 absolute left-3 text-on-surface-variant pointer-events-none" aria-hidden="true"></i>
-              <input id="signup-name" name="name" type="text" autocomplete="name" required placeholder="Alex Morgan" class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
-            </div>
-          </label>
-
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email address</span>
-            <div class="relative flex items-center">
-              <i data-lucide="mail" class="w-4 h-4 absolute left-3 text-on-surface-variant pointer-events-none" aria-hidden="true"></i>
-              <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
-            </div>
-          </label>
-
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Create password</span>
-            <div class="relative flex items-center">
-              <i data-lucide="lock" class="w-4 h-4 absolute left-3 text-on-surface-variant pointer-events-none" aria-hidden="true"></i>
-              <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimum 8 characters" class="w-full rounded bg-surface-container-lowest border border-outline pl-10 pr-11 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
-              <button type="button" data-toggle-pwd="signup-password" aria-label="Show password" class="pwd-toggle absolute right-2.5 inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-on-surface">
-                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
-              </button>
-            </div>
-          </label>
-
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Confirm password</span>
-            <input id="signup-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Re-enter password" class="w-full rounded bg-surface-container-lowest border border-outline px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
-          </label>
-
-          <p id="signup-feedback" role="alert" class="hidden rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-label-md text-on-surface"></p>
-
-          <button id="signup-submit-btn" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
-            <span data-design-text-token="label-lg">Create Account &amp; Sign In</span>
-          </button>
-        </form>
-
-        <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-2">
-          <span class="font-body text-label-md text-on-surface-variant">Previewing without backend?</span>
-          <a href="#landing" data-route="landing" class="inline-flex items-center gap-1.5 font-label text-label-md text-secondary hover:underline">
-            <span>Continue to Landing Page</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
-          </a>
-        </div>
-      </section>
-    </main>
-
-    <footer class="max-w-md w-full mx-auto text-center pb-2 flex flex-col gap-2">
-      <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">
-        Standard user account · Verified via <span class="font-mono">/api/auth/login</span> &amp; <span class="font-mono">/api/auth/register</span>
-      </p>
-      <nav aria-label="Website sequence" class="flex items-center justify-center gap-gutter-md font-label text-label-md text-on-surface-variant">
-        <a href="#landing" data-route="landing" class="text-secondary hover:underline">2. Landing</a>
-        <span aria-hidden="true">·</span>
-        <a href="#dashboard" data-route="dashboard" class="hover:text-on-surface hover:underline">3. Dashboard</a>
-        <span aria-hidden="true">·</span>
-        <a href="#predict" data-route="predict" class="hover:text-on-surface hover:underline">4. Predict Delay</a>
-      </nav>
-    </footer>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- VIEW 2: LANDING PAGE                                                  -->
-  <!-- ===================================================================== -->
-  <div id="view-landing" data-view="landing" class="hidden min-h-screen flex-col">
+  <div id="view-landing" data-view="landing" class="min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 bg-surface/85 backdrop-blur-xl border-b border-outline/40">
       <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
         <a href="#landing" data-route="landing" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary rounded">
@@ -245,11 +115,6 @@
         </nav>
 
         <div class="flex items-center gap-gutter-sm">
-          <a href="#login" data-route="login" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs px-3.5 py-2 rounded bg-surface-container/80 border border-outline/50 text-on-surface-variant hover:text-on-surface hover:border-secondary/60 font-label text-label-lg transition-colors duration-state-change shrink-0 whitespace-nowrap">
-            <i data-lucide="user-check" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
-            <span data-design-text-token="label-lg">Sign In</span>
-          </a>
-
           <a href="#dashboard" data-route="dashboard" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary transition-all duration-state-change ease-state-change shrink-0 whitespace-nowrap shadow-md">
             <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
             <span data-design-text-token="label-lg">Explore Dashboard</span>
@@ -267,10 +132,6 @@
         <a href="#how-it-works" data-scroll-target="how-it-works" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">How It Works</a>
         <a href="#dashboard" data-route="dashboard" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Dashboard</a>
         <a href="#predict" data-route="predict" class="px-3 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Predict Delay</a>
-        <a href="#login" data-route="login" class="px-3 py-2 rounded font-label text-label-lg text-on-surface hover:bg-surface-container inline-flex items-center gap-gutter-sm">
-          <i data-lucide="user-check" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
-          <span>Sign In / Sign Up</span>
-        </a>
         <a href="#dashboard" data-route="dashboard" class="mt-1 inline-flex items-center justify-center gap-gutter-sm px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg">
           <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
           <span>Explore Dashboard</span>
@@ -465,7 +326,6 @@
           <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">· Aviation Delay Intelligence</span>
         </div>
         <div class="flex flex-wrap items-center gap-gutter-lg">
-          <a href="#login" data-route="login" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Sign In</a>
           <a href="#dashboard" data-route="dashboard" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Dashboard</a>
           <a href="#predict" data-route="predict" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Predict Delay</a>
           <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">API Contract v1.0</span>
@@ -481,7 +341,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEWS 3 & 4: PERSISTENT WORKSPACE SHELL (DASHBOARD + PREDICT DELAY)   -->
+  <!-- VIEWS 2 & 3: PERSISTENT WORKSPACE SHELL (DASHBOARD + PREDICT DELAY)   -->
   <!-- ===================================================================== -->
   <div id="app-shell" class="hidden min-h-screen flex">
     <!-- Mobile Sidebar Backdrop -->
@@ -540,13 +400,8 @@
         </nav>
       </div>
 
-      <!-- Lower Sidebar: Creator Login Tab + Prediction Server Card -->
+      <!-- Lower Sidebar: Prediction Server Card -->
       <div id="settings" class="p-gutter-md border-t border-outline-variant flex flex-col gap-2">
-        <button data-open-creator type="button" aria-haspopup="dialog" class="w-full flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg text-left">
-          <span class="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">shield</span>
-          <span data-design-text-token="label-lg">Creator Login</span>
-        </button>
-
         <div class="rounded bg-surface-container/75 border border-outline-variant p-3 flex flex-col gap-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Prediction Server</span>
@@ -589,18 +444,11 @@
               <span data-design-text-token="mono-sm">3</span>
             </span>
           </button>
-
-          <a href="#login" data-route="login" class="flex items-center gap-2 pl-2 border-l border-outline-variant hover:opacity-90 transition-opacity duration-state-change shrink-0 whitespace-nowrap">
-            <span class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center font-label text-label-md text-on-primary-container">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
-            </span>
-            <span class="hidden xl:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">Sign In</span>
-          </a>
         </div>
       </header>
 
       <!-- ================================================================= -->
-      <!-- VIEW 3: MAIN DASHBOARD                                            -->
+      <!-- VIEW 2: MAIN DASHBOARD                                            -->
       <!-- ================================================================= -->
       <main id="view-dashboard" data-view="dashboard" class="flex-1 p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-xl">
         <!-- 5 KPI Statistics Cards -->
@@ -932,7 +780,7 @@
       </main>
 
       <!-- ================================================================= -->
-      <!-- VIEW 4: PREDICT DELAY                                             -->
+      <!-- VIEW 3: PREDICT DELAY                                             -->
       <!-- ================================================================= -->
       <main id="view-predict" data-view="predict" class="hidden flex-1 p-gutter-xl max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
         <!-- Left Column: Grouped Prediction Form -->
