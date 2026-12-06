@@ -752,8 +752,9 @@
 
     if (!canvasEl || !fromInput || !toInput) return;
 
-    // Synchronously available top US & international hubs (merged with 7,918-airport JSON)
+    // Synchronously available worldwide & India hubs (merged with 7,918-airport JSON)
     var coreRows = [
+      // North America
       ['JFK', 'John F Kennedy International Airport', 'New York', 'US', 40.6413, -73.7781],
       ['LAX', 'Los Angeles International Airport', 'Los Angeles', 'US', 33.9416, -118.4085],
       ['ORD', 'Chicago O\'Hare International Airport', 'Chicago', 'US', 41.9742, -87.9073],
@@ -764,15 +765,22 @@
       ['DFW', 'Dallas Fort Worth International Airport', 'Dallas-Fort Worth', 'US', 32.8998, -97.0403],
       ['SEA', 'Seattle Tacoma International Airport', 'Seattle', 'US', 47.4502, -122.3088],
       ['MIA', 'Miami International Airport', 'Miami', 'US', 25.7959, -80.2870],
-      ['EWR', 'Newark Liberty International Airport', 'Newark', 'US', 40.6895, -74.1745],
-      ['IAD', 'Washington Dulles International Airport', 'Washington', 'US', 38.9531, -77.4565],
-      ['PHX', 'Phoenix Sky Harbor International Airport', 'Phoenix', 'US', 33.4373, -112.0078],
-      ['LAS', 'Harry Reid International Airport', 'Las Vegas', 'US', 36.0840, -115.1537],
-      ['MCO', 'Orlando International Airport', 'Orlando', 'US', 28.4312, -81.3081],
-      ['CLT', 'Charlotte Douglas International Airport', 'Charlotte', 'US', 35.2140, -80.9431],
       ['YYZ', 'Lester B. Pearson International Airport', 'Toronto', 'CA', 43.6777, -79.6248],
-      ['YVR', 'Vancouver International Airport', 'Vancouver', 'CA', 49.1967, -123.1815],
       ['MEX', 'Licenciado Benito Juarez International Airport', 'Mexico City', 'MX', 19.4363, -99.0721],
+      // India Major Hubs
+      ['DEL', 'Indira Gandhi International Airport', 'New Delhi', 'IN', 28.5562, 77.1000],
+      ['BOM', 'Chhatrapati Shivaji Maharaj International Airport', 'Mumbai', 'IN', 19.0896, 72.8656],
+      ['BLR', 'Kempegowda International Airport', 'Bengaluru', 'IN', 13.1986, 77.7066],
+      ['MAA', 'Chennai International Airport', 'Chennai', 'IN', 12.9941, 80.1709],
+      ['HYD', 'Rajiv Gandhi International Airport', 'Hyderabad', 'IN', 17.2403, 78.4294],
+      ['CCU', 'Netaji Subhas Chandra Bose International Airport', 'Kolkata', 'IN', 22.6547, 88.4467],
+      ['BBI', 'Biju Patnaik International Airport', 'Bhubaneswar', 'IN', 20.2444, 85.8178],
+      ['AMD', 'Sardar Vallabhbhai Patel International Airport', 'Ahmedabad', 'IN', 23.0772, 72.6347],
+      ['COK', 'Cochin International Airport', 'Kochi', 'IN', 10.1520, 76.4019],
+      ['PNQ', 'Pune Airport', 'Pune', 'IN', 18.5822, 73.9197],
+      ['GOI', 'Dabolim Airport', 'Goa', 'IN', 15.3808, 73.8314],
+      ['GAU', 'Lokpriya Gopinath Bordoloi International Airport', 'Guwahati', 'IN', 26.1061, 91.5859],
+      // Europe, Middle East, Asia-Pacific, South America & Africa
       ['LHR', 'London Heathrow Airport', 'London', 'GB', 51.4700, -0.4543],
       ['CDG', 'Charles de Gaulle International Airport', 'Paris', 'FR', 49.0097, 2.5479],
       ['FRA', 'Frankfurt am Main Airport', 'Frankfurt', 'DE', 50.0379, 8.5622],
@@ -780,13 +788,21 @@
       ['DXB', 'Dubai International Airport', 'Dubai', 'AE', 25.2532, 55.3657],
       ['DOH', 'Hamad International Airport', 'Doha', 'QA', 25.2731, 51.6081],
       ['SIN', 'Singapore Changi Airport', 'Singapore', 'SG', 1.3644, 103.9915],
+      ['BKK', 'Suvarnabhumi Airport', 'Bangkok', 'TH', 13.6900, 100.7501],
       ['HND', 'Tokyo Haneda International Airport', 'Tokyo', 'JP', 35.5494, 139.7798],
       ['ICN', 'Incheon International Airport', 'Seoul', 'KR', 37.4602, 126.4407],
+      ['HKG', 'Hong Kong International Airport', 'Hong Kong', 'HK', 22.3080, 113.9185],
       ['SYD', 'Sydney Kingsford Smith International Airport', 'Sydney', 'AU', -33.9399, 151.1753],
-      ['DEL', 'Indira Gandhi International Airport', 'New Delhi', 'IN', 28.5562, 77.1000],
-      ['BOM', 'Chhatrapati Shivaji Maharaj International Airport', 'Mumbai', 'IN', 19.0896, 72.8656],
-      ['BLR', 'Kempegowda International Airport', 'Bengaluru', 'IN', 13.1986, 77.7066],
-      ['BBI', 'Biju Patnaik International Airport', 'Bhubaneswar', 'IN', 20.2444, 85.8178]
+      ['GRU', 'Sao Paulo Guarulhos International Airport', 'Sao Paulo', 'BR', -23.4356, -46.4731],
+      ['JNB', 'O.R. Tambo International Airport', 'Johannesburg', 'ZA', -26.1392, 28.2460]
+    ];
+
+    var defaultFeaturedCodes = ['DEL', 'BOM', 'BLR', 'JFK', 'LHR', 'DXB', 'SIN', 'LAX', 'HND', 'SYD'];
+    var globalTrunkPairs = [
+      ['DEL', 'BOM'], ['DEL', 'BLR'], ['DEL', 'CCU'], ['BOM', 'BLR'], ['HYD', 'MAA'], ['CCU', 'BBI'],
+      ['DEL', 'DXB'], ['BOM', 'DXB'], ['DEL', 'LHR'], ['BLR', 'SIN'], ['MAA', 'SIN'], ['BOM', 'JFK'],
+      ['JFK', 'LHR'], ['LHR', 'DXB'], ['DXB', 'SIN'], ['SIN', 'HND'], ['SIN', 'SYD'], ['SFO', 'HND'],
+      ['ORD', 'FRA'], ['JFK', 'GRU'], ['LHR', 'JNB'], ['MIA', 'GRU']
     ];
 
     var airportsByCode = {};
@@ -938,7 +954,9 @@
     function searchAirports(rawQuery) {
       var q = (rawQuery || '').trim().toLowerCase();
       if (!q) {
-        return coreRows.slice(0, 8).map(function (r) { return airportsByCode[r[0]]; });
+        return defaultFeaturedCodes
+          .map(function (c) { return airportsByCode[c]; })
+          .filter(Boolean);
       }
       var iataPrefix = q.split(/[\s·\-]+/)[0].toUpperCase();
       var matches = [];
@@ -1220,26 +1238,47 @@
         ctx.stroke();
       }
 
-      // Secondary hub connecting spokes
+      // Always-on Global & India Trunk Network
+      for (var g = 0; g < globalTrunkPairs.length; g++) {
+        var ga = airportsByCode[globalTrunkPairs[g][0]];
+        var gb = airportsByCode[globalTrunkPairs[g][1]];
+        if (!ga || !gb) continue;
+        ctx.beginPath();
+        pathGen({ type: 'LineString', coordinates: [[ga.lon, ga.lat], [gb.lon, gb.lat]] });
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+      }
+
+      // Dynamic Origin-to-World & Regional Connecting Spokes
       for (var s = 0; s < activeSpokeArcs.length; s++) {
         ctx.beginPath();
         pathGen(activeSpokeArcs[s]);
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.20)';
-        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+        ctx.lineWidth = 1.2;
         ctx.setLineDash([3, 5]);
         ctx.stroke();
       }
       ctx.setLineDash([]);
 
-      for (var p = 0; p < activeSpokePeers.length; p++) {
-        var peer = activeSpokePeers[p];
-        if (!isFrontHemisphere(peer.lon, peer.lat)) continue;
-        var pp = projection([peer.lon, peer.lat]);
-        if (!pp) continue;
+      // Visible Worldwide & India Hub Dots + Anchor Labels
+      ctx.font = '500 9px "Source Code Pro", monospace';
+      ctx.textBaseline = 'middle';
+      for (var h = 0; h < coreRows.length; h++) {
+        var hub = airportsByCode[coreRows[h][0]];
+        if (!hub || (activeOrigin && hub.code === activeOrigin.code) || (activeDest && hub.code === activeDest.code)) continue;
+        if (!isFrontHemisphere(hub.lon, hub.lat)) continue;
+        var hp = projection([hub.lon, hub.lat]);
+        if (!hp) continue;
         ctx.beginPath();
-        ctx.arc(pp[0], pp[1], 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+        ctx.arc(hp[0], hp[1], 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = hub.country === 'IN' ? 'rgba(56, 189, 248, 0.72)' : 'rgba(148, 163, 184, 0.65)';
         ctx.fill();
+
+        if (defaultFeaturedCodes.indexOf(hub.code) !== -1 || hub.country === 'IN') {
+          ctx.fillStyle = 'rgba(203, 213, 225, 0.68)';
+          ctx.fillText(hub.code, hp[0] + 5, hp[1]);
+        }
       }
 
       // Active Route Geodesic Great-Circle Arc
@@ -1428,13 +1467,31 @@
 
       activeSpokeArcs = [];
       activeSpokePeers = [];
-      for (var i = 0; i < coreRows.length && activeSpokePeers.length < 5; i++) {
-        var peer = airportsByCode[coreRows[i][0]];
-        if (!peer || peer.code === orig.code || peer.code === dest.code) continue;
-        activeSpokePeers.push(peer);
+      var chosen = {};
+      chosen[orig.code] = true;
+      chosen[dest.code] = true;
+
+      // Connect 4 same-country / regional peers + 6 global gateways (including India hubs)
+      var i;
+      for (i = 0; i < coreRows.length && activeSpokePeers.length < 4; i++) {
+        var rPeer = airportsByCode[coreRows[i][0]];
+        if (!rPeer || chosen[rPeer.code] || rPeer.country !== orig.country) continue;
+        chosen[rPeer.code] = true;
+        activeSpokePeers.push(rPeer);
+      }
+
+      var globalGateways = ['DEL', 'BOM', 'BLR', 'LHR', 'DXB', 'SIN', 'JFK', 'LAX', 'HND', 'SYD', 'FRA', 'GRU', 'JNB'];
+      for (i = 0; i < globalGateways.length && activeSpokePeers.length < 10; i++) {
+        var gPeer = airportsByCode[globalGateways[i]];
+        if (!gPeer || chosen[gPeer.code]) continue;
+        chosen[gPeer.code] = true;
+        activeSpokePeers.push(gPeer);
+      }
+
+      for (i = 0; i < activeSpokePeers.length; i++) {
         activeSpokeArcs.push({
           type: 'LineString',
-          coordinates: [[orig.lon, orig.lat], [peer.lon, peer.lat]]
+          coordinates: [[orig.lon, orig.lat], [activeSpokePeers[i].lon, activeSpokePeers[i].lat]]
         });
       }
 
