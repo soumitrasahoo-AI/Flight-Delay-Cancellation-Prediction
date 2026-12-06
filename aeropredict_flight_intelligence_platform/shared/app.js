@@ -723,14 +723,18 @@
   })();
 
   // ---------------------------------------------------------------------------
-  // 8. Landing Hero Interactive Corridor & Live Hub Weather API (Open-Meteo)
+  // 8. Google-Flights-Style Global Route Explorer + Live Weather API
   // ---------------------------------------------------------------------------
-  (function initHeroRadar() {
-    var arcEl = document.getElementById('hero-corridor-arc');
-    var originDot = document.getElementById('hero-origin-dot');
-    var destDot = document.getElementById('hero-dest-dot');
-    var originLabel = document.getElementById('hero-origin-label');
-    var destLabel = document.getElementById('hero-dest-label');
+  (function initHeroRouteExplorer() {
+    var mapEl = document.getElementById('hero-route-map');
+    var fallbackImg = document.getElementById('hero-map-fallback');
+    var fromInput = document.getElementById('hero-from-input');
+    var toInput = document.getElementById('hero-to-input');
+    var fromMenu = document.getElementById('hero-from-menu');
+    var toMenu = document.getElementById('hero-to-menu');
+    var swapBtn = document.getElementById('hero-swap-btn');
+    var routeForm = document.getElementById('hero-route-form');
+    var presetBtns = document.querySelectorAll('[data-hero-preset]');
     var routeLabel = document.getElementById('hero-route-label');
     var routeSubtitle = document.getElementById('hero-route-subtitle');
     var originWxEl = document.getElementById('hero-origin-wx');
@@ -740,32 +744,150 @@
     var statusBadge = document.getElementById('hero-status-badge');
     var statusDot = document.getElementById('hero-status-dot');
     var statusText = document.getElementById('hero-status-text');
-    var buttons = document.querySelectorAll('[data-hero-corridor]');
+    var predictBtn = document.getElementById('hero-predict-route-btn');
 
-    if (!arcEl || !buttons.length) return;
+    if (!mapEl || !fromInput || !toInput) return;
 
-    var hubs = {
-      JFK: { lat: 40.6413, lon: -73.7781, x: 383, y: 154, lx: 392, ly: 158, sample: { temp: 52, wind: 9, code: 1 } },
-      LAX: { lat: 33.9416, lon: -118.4085, x: 219, y: 184, lx: 187, ly: 188, sample: { temp: 68, wind: 6, code: 0 } },
-      ORD: { lat: 41.9742, lon: -87.9073, x: 337, y: 152, lx: 330, ly: 141, sample: { temp: 44, wind: 13, code: 3 } },
-      SFO: { lat: 37.6213, lon: -122.3790, x: 208, y: 162, lx: 175, ly: 165, sample: { temp: 59, wind: 11, code: 2 } },
-      ATL: { lat: 33.6407, lon: -84.4277, x: 350, y: 184, lx: 342, ly: 199, sample: { temp: 61, wind: 7, code: 1 } },
-      BOS: { lat: 42.3656, lon: -71.0096, x: 394, y: 144, lx: 403, ly: 144, sample: { temp: 48, wind: 14, code: 3 } },
-      DEN: { lat: 39.8561, lon: -104.6737, x: 272, y: 164, lx: 256, ly: 179, sample: { temp: 46, wind: 10, code: 2 } }
-    };
+    // Synchronously available top US & international hubs (merged with 7,918-airport JSON)
+    var coreRows = [
+      ['JFK', 'John F Kennedy International Airport', 'New York', 'US', 40.6413, -73.7781],
+      ['LAX', 'Los Angeles International Airport', 'Los Angeles', 'US', 33.9416, -118.4085],
+      ['ORD', 'Chicago O\'Hare International Airport', 'Chicago', 'US', 41.9742, -87.9073],
+      ['SFO', 'San Francisco International Airport', 'San Francisco', 'US', 37.6213, -122.3790],
+      ['ATL', 'Hartsfield Jackson Atlanta International Airport', 'Atlanta', 'US', 33.6407, -84.4277],
+      ['BOS', 'General Edward Lawrence Logan International Airport', 'Boston', 'US', 42.3656, -71.0096],
+      ['DEN', 'Denver International Airport', 'Denver', 'US', 39.8561, -104.6737],
+      ['DFW', 'Dallas Fort Worth International Airport', 'Dallas-Fort Worth', 'US', 32.8998, -97.0403],
+      ['SEA', 'Seattle Tacoma International Airport', 'Seattle', 'US', 47.4502, -122.3088],
+      ['MIA', 'Miami International Airport', 'Miami', 'US', 25.7959, -80.2870],
+      ['EWR', 'Newark Liberty International Airport', 'Newark', 'US', 40.6895, -74.1745],
+      ['IAD', 'Washington Dulles International Airport', 'Washington', 'US', 38.9531, -77.4565],
+      ['PHX', 'Phoenix Sky Harbor International Airport', 'Phoenix', 'US', 33.4373, -112.0078],
+      ['LAS', 'Harry Reid International Airport', 'Las Vegas', 'US', 36.0840, -115.1537],
+      ['MCO', 'Orlando International Airport', 'Orlando', 'US', 28.4312, -81.3081],
+      ['CLT', 'Charlotte Douglas International Airport', 'Charlotte', 'US', 35.2140, -80.9431],
+      ['YYZ', 'Lester B. Pearson International Airport', 'Toronto', 'CA', 43.6777, -79.6248],
+      ['YVR', 'Vancouver International Airport', 'Vancouver', 'CA', 49.1967, -123.1815],
+      ['MEX', 'Licenciado Benito Juarez International Airport', 'Mexico City', 'MX', 19.4363, -99.0721],
+      ['LHR', 'London Heathrow Airport', 'London', 'GB', 51.4700, -0.4543],
+      ['CDG', 'Charles de Gaulle International Airport', 'Paris', 'FR', 49.0097, 2.5479],
+      ['FRA', 'Frankfurt am Main Airport', 'Frankfurt', 'DE', 50.0379, 8.5622],
+      ['AMS', 'Amsterdam Airport Schiphol', 'Amsterdam', 'NL', 52.3105, 4.7683],
+      ['DXB', 'Dubai International Airport', 'Dubai', 'AE', 25.2532, 55.3657],
+      ['DOH', 'Hamad International Airport', 'Doha', 'QA', 25.2731, 51.6081],
+      ['SIN', 'Singapore Changi Airport', 'Singapore', 'SG', 1.3644, 103.9915],
+      ['HND', 'Tokyo Haneda International Airport', 'Tokyo', 'JP', 35.5494, 139.7798],
+      ['ICN', 'Incheon International Airport', 'Seoul', 'KR', 37.4602, 126.4407],
+      ['SYD', 'Sydney Kingsford Smith International Airport', 'Sydney', 'AU', -33.9399, 151.1753],
+      ['DEL', 'Indira Gandhi International Airport', 'New Delhi', 'IN', 28.5562, 77.1000],
+      ['BOM', 'Chhatrapati Shivaji Maharaj International Airport', 'Mumbai', 'IN', 19.0896, 72.8656],
+      ['BLR', 'Kempegowda International Airport', 'Bengaluru', 'IN', 13.1986, 77.7066],
+      ['BBI', 'Biju Patnaik International Airport', 'Bhubaneswar', 'IN', 20.2444, 85.8178]
+    ];
 
-    var hubOrder = ['JFK', 'LAX', 'ORD', 'SFO', 'ATL', 'BOS', 'DEN'];
+    var airportsByCode = {};
+    var airportList = [];
+    var majorSet = {};
 
-    var corridors = {
-      'JFK-LAX': { from: 'JFK', to: 'LAX', path: 'M 383 154 Q 300 105 219 184', distNm: '2,144 NM' },
-      'ORD-SFO': { from: 'ORD', to: 'SFO', path: 'M 337 152 Q 272 112 208 162', distNm: '1,604 NM' },
-      'ATL-BOS': { from: 'ATL', to: 'BOS', path: 'M 350 184 Q 360 154 394 144', distNm: '822 NM' },
-      'DEN-ORD': { from: 'DEN', to: 'ORD', path: 'M 272 164 Q 304 132 337 152', distNm: '771 NM' }
-    };
+    function toAirportObj(row, isMajor) {
+      return {
+        code: row[0],
+        name: row[1] || row[0],
+        city: row[2] || row[0],
+        country: row[3] || '',
+        lat: Number(row[4]),
+        lon: Number(row[5]),
+        major: Boolean(isMajor)
+      };
+    }
 
-    var activeCorridorKey = 'JFK-LAX';
-    var isLive = false;
-    var liveWeather = {};
+    coreRows.forEach(function (r) {
+      majorSet[r[0]] = true;
+      var obj = toAirportObj(r, true);
+      airportsByCode[obj.code] = obj;
+      airportList.push(obj);
+    });
+
+    // Lazy-load full 7,918 global IATA airport database
+    fetch('./aeropredict_flight_intelligence_platform/assets/airports_iata.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) return;
+        rows.forEach(function (r) {
+          var code = r[0];
+          if (!code || airportsByCode[code]) return;
+          var obj = toAirportObj(r, false);
+          airportsByCode[code] = obj;
+          airportList.push(obj);
+        });
+      })
+      .catch(function () { /* core hubs remain active */ });
+
+    var originAirport = airportsByCode.JFK;
+    var destAirport = airportsByCode.LAX;
+    var weatherCache = {};
+    var lastDistanceMiles = 2475;
+    var activeWeather = { origin: null, dest: null };
+
+    function formatInputLabel(ap) {
+      return ap.code + ' · ' + ap.city;
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      var R = 6371;
+      var toRad = Math.PI / 180;
+      var dLat = (lat2 - lat1) * toRad;
+      var dLon = (lon2 - lon1) * toRad;
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function computeGreatCirclePoints(orig, dest, segments) {
+      var toRad = Math.PI / 180;
+      var toDeg = 180 / Math.PI;
+      var lat1 = orig.lat * toRad;
+      var lon1 = orig.lon * toRad;
+      var lat2 = dest.lat * toRad;
+      var lon2 = dest.lon * toRad;
+
+      var x1 = Math.cos(lat1) * Math.cos(lon1);
+      var y1 = Math.cos(lat1) * Math.sin(lon1);
+      var z1 = Math.sin(lat1);
+
+      var x2 = Math.cos(lat2) * Math.cos(lon2);
+      var y2 = Math.cos(lat2) * Math.sin(lon2);
+      var z2 = Math.sin(lat2);
+
+      var dot = Math.min(1, Math.max(-1, x1 * x2 + y1 * y2 + z1 * z2));
+      var omega = Math.acos(dot);
+      var sinOmega = Math.sin(omega);
+
+      var points = [];
+      var prevLon = null;
+
+      for (var i = 0; i <= segments; i++) {
+        var t = i / segments;
+        var scale1 = sinOmega < 1e-6 ? (1 - t) : Math.sin((1 - t) * omega) / sinOmega;
+        var scale2 = sinOmega < 1e-6 ? t : Math.sin(t * omega) / sinOmega;
+
+        var x = scale1 * x1 + scale2 * x2;
+        var y = scale1 * y1 + scale2 * y2;
+        var z = scale1 * z1 + scale2 * z2;
+
+        var lat = Math.atan2(z, Math.sqrt(x * x + y * y)) * toDeg;
+        var lon = Math.atan2(y, x) * toDeg;
+
+        if (prevLon !== null) {
+          while (lon - prevLon > 180) lon -= 360;
+          while (lon - prevLon < -180) lon += 360;
+        }
+        prevLon = lon;
+        points.push([lat, lon]);
+      }
+      return points;
+    }
 
     function describeWmo(code) {
       if (code === 0 || code === 1) return 'Clear';
@@ -801,103 +923,481 @@
       };
     }
 
-    function formatWx(code, wx) {
-      return code + ' · ' + Math.round(wx.temp) + '°F · ' + Math.round(wx.wind) + ' kt · ' + describeWmo(wx.code);
+    function formatDuration(km) {
+      var totalMin = Math.max(45, Math.round((km / 835 + 0.42) * 60));
+      var hrs = Math.floor(totalMin / 60);
+      var mins = totalMin % 60;
+      return hrs + 'h ' + (mins < 10 ? '0' : '') + mins + 'm est.';
     }
 
-    function renderCorridor(key) {
-      var cfg = corridors[key];
-      if (!cfg) return;
-      activeCorridorKey = key;
+    // Search helper across 7,918 airports
+    function searchAirports(rawQuery) {
+      var q = (rawQuery || '').trim().toLowerCase();
+      if (!q) {
+        return coreRows.slice(0, 8).map(function (r) { return airportsByCode[r[0]]; });
+      }
+      var iataPrefix = q.split(/[\s·\-]+/)[0].toUpperCase();
+      var matches = [];
 
-      var orig = hubs[cfg.from];
-      var dest = hubs[cfg.to];
-      var origWx = isLive && liveWeather[cfg.from] ? liveWeather[cfg.from] : orig.sample;
-      var destWx = isLive && liveWeather[cfg.to] ? liveWeather[cfg.to] : dest.sample;
+      for (var i = 0; i < airportList.length; i++) {
+        var ap = airportList[i];
+        var codeLower = ap.code.toLowerCase();
+        var cityLower = ap.city.toLowerCase();
+        var nameLower = ap.name.toLowerCase();
+        var score = 0;
 
-      arcEl.setAttribute('d', cfg.path);
-      originDot.setAttribute('cx', String(orig.x));
-      originDot.setAttribute('cy', String(orig.y));
-      destDot.setAttribute('cx', String(dest.x));
-      destDot.setAttribute('cy', String(dest.y));
+        if (codeLower === q || ap.code === iataPrefix) score += 1000;
+        else if (codeLower.indexOf(q) === 0) score += 600;
+        else if (cityLower.indexOf(q) === 0) score += 450;
+        else if (cityLower.indexOf(q) !== -1) score += 250;
+        else if (nameLower.indexOf(q) !== -1) score += 150;
+        else continue;
 
-      originLabel.setAttribute('x', String(orig.lx));
-      originLabel.setAttribute('y', String(orig.ly));
-      originLabel.textContent = cfg.from;
+        if (ap.major) score += 120;
+        else if (nameLower.indexOf('international') !== -1) score += 40;
 
-      destLabel.setAttribute('x', String(dest.lx));
-      destLabel.setAttribute('y', String(dest.ly));
-      destLabel.textContent = cfg.to;
+        matches.push({ ap: ap, score: score });
+      }
 
-      routeLabel.textContent = cfg.from + ' → ' + cfg.to;
-      routeSubtitle.textContent = isLive ? ('Live METAR Feed · ' + cfg.distNm) : ('Sample Corridor Telemetry · ' + cfg.distNm);
+      matches.sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.ap.code.localeCompare(b.ap.code);
+      });
 
-      originWxEl.textContent = formatWx(cfg.from, origWx);
-      destWxEl.textContent = formatWx(cfg.to, destWx);
+      return matches.slice(0, 8).map(function (m) { return m.ap; });
+    }
 
-      if (isLive) {
+    function resolveAirportAsync(rawQuery) {
+      var results = searchAirports(rawQuery);
+      if (results.length > 0) return Promise.resolve(results[0]);
+
+      var clean = (rawQuery || '').trim();
+      if (!clean) return Promise.resolve(null);
+
+      var geoUrl = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
+        encodeURIComponent(clean) + '&count=1&language=en&format=json';
+
+      return fetch(geoUrl)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          var first = data && Array.isArray(data.results) ? data.results[0] : null;
+          if (!first) return null;
+          var pseudoCode = clean.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'CTY';
+          return {
+            code: pseudoCode,
+            name: first.name + (first.admin1 ? ', ' + first.admin1 : ''),
+            city: first.name,
+            country: first.country_code || '',
+            lat: Number(first.latitude),
+            lon: Number(first.longitude),
+            major: false
+          };
+        })
+        .catch(function () { return null; });
+    }
+
+    // Leaflet Dark Map Setup
+    var map = null;
+    var routeLayerGroup = null;
+    var planeMarker = null;
+    var arcPoints = [];
+    var animStart = 0;
+    var animRaf = null;
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (typeof window.L !== 'undefined') {
+      try {
+        map = window.L.map(mapEl, {
+          center: [38.5, -96],
+          zoom: 3,
+          minZoom: 2,
+          maxZoom: 11,
+          zoomControl: true,
+          attributionControl: true
+        });
+
+        window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          subdomains: 'abcd',
+          maxZoom: 19
+        }).addTo(map);
+
+        routeLayerGroup = window.L.layerGroup().addTo(map);
+        window.addEventListener('hashchange', function () {
+          if (map) {
+            setTimeout(function () { map.invalidateSize(); }, 60);
+          }
+        });
+      } catch (e) {
+        map = null;
+      }
+    }
+
+    if (!map && fallbackImg) {
+      fallbackImg.classList.remove('hidden');
+    }
+
+    function bearingDeg(p1, p2) {
+      var dy = p2[0] - p1[0];
+      var dx = (p2[1] - p1[1]) * Math.cos(((p1[0] + p2[0]) * 0.5) * Math.PI / 180);
+      var rad = Math.atan2(dx, dy);
+      return (rad * 180) / Math.PI;
+    }
+
+    function stepPlaneFrame(ts) {
+      if (!planeMarker || arcPoints.length < 2) return;
+      if (!animStart) animStart = ts;
+      var elapsed = (ts - animStart) % 6500;
+      var t = elapsed / 6500;
+      var idxFloat = t * (arcPoints.length - 1);
+      var idx = Math.min(arcPoints.length - 2, Math.floor(idxFloat));
+      var frac = idxFloat - idx;
+      var a = arcPoints[idx];
+      var b = arcPoints[idx + 1];
+      var lat = a[0] + (b[0] - a[0]) * frac;
+      var lon = a[1] + (b[1] - a[1]) * frac;
+      var deg = bearingDeg(a, b);
+
+      planeMarker.setLatLng([lat, lon]);
+      var el = planeMarker.getElement();
+      if (el) {
+        var iconSvg = el.querySelector('svg');
+        if (iconSvg) iconSvg.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)';
+      }
+
+      if (!prefersReduced) {
+        animRaf = window.requestAnimationFrame(stepPlaneFrame);
+      }
+    }
+
+    function drawRouteOnMap(orig, dest, points) {
+      if (!map || !routeLayerGroup) return;
+      routeLayerGroup.clearLayers();
+      if (animRaf) {
+        window.cancelAnimationFrame(animRaf);
+        animRaf = null;
+      }
+      planeMarker = null;
+      arcPoints = points;
+      animStart = 0;
+
+      // Subtle Google-Flights-style connecting hub arcs from Origin
+      var spokeCount = 0;
+      for (var i = 0; i < coreRows.length && spokeCount < 5; i++) {
+        var peer = airportsByCode[coreRows[i][0]];
+        if (!peer || peer.code === orig.code || peer.code === dest.code) continue;
+        var spokePts = computeGreatCirclePoints(orig, peer, 24);
+        window.L.polyline(spokePts, {
+          color: '#38BDF8',
+          weight: 1.2,
+          opacity: 0.22,
+          dashArray: '3 5'
+        }).addTo(routeLayerGroup);
+        window.L.circleMarker([peer.lat, peer.lon], {
+          radius: 2.5,
+          color: '#64748B',
+          fillColor: '#94A3B8',
+          fillOpacity: 0.6,
+          weight: 1
+        }).bindTooltip(peer.code + ' · ' + peer.city, { className: 'aero-map-tooltip' }).addTo(routeLayerGroup);
+        spokeCount++;
+      }
+
+      // Soft outer glow + animated dashed active corridor arc
+      window.L.polyline(points, {
+        color: '#2563EB',
+        weight: 5,
+        opacity: 0.3
+      }).addTo(routeLayerGroup);
+
+      window.L.polyline(points, {
+        color: '#38BDF8',
+        weight: 2.5,
+        opacity: 0.95,
+        className: 'flight-arc'
+      }).addTo(routeLayerGroup);
+
+      // Origin & Destination Airport Markers (matching unwrapped arc endpoints)
+      var startPt = points[0];
+      var endPt = points[points.length - 1];
+
+      window.L.circleMarker(startPt, {
+        radius: 6,
+        color: '#F8FAFC',
+        weight: 2,
+        fillColor: '#38BDF8',
+        fillOpacity: 1
+      })
+        .bindTooltip(orig.code + ' · ' + orig.city, { permanent: true, direction: 'left', offset: [-8, 0], className: 'aero-map-tooltip' })
+        .addTo(routeLayerGroup);
+
+      window.L.circleMarker(endPt, {
+        radius: 6,
+        color: '#F8FAFC',
+        weight: 2,
+        fillColor: '#22C55E',
+        fillOpacity: 1
+      })
+        .bindTooltip(dest.code + ' · ' + dest.city, { permanent: true, direction: 'right', offset: [8, 0], className: 'aero-map-tooltip' })
+        .addTo(routeLayerGroup);
+
+      // Live cruising plane marker along arc
+      var midIdx = Math.floor(points.length / 2);
+      var midDeg = bearingDeg(points[Math.max(0, midIdx - 1)], points[Math.min(points.length - 1, midIdx + 1)]);
+      var planeIcon = window.L.divIcon({
+        className: '',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+        html: '<div style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 6px rgba(56,189,248,0.85));"><svg viewBox="0 0 24 24" width="18" height="18" fill="#F8FAFC" style="transform:rotate(' + midDeg.toFixed(1) + 'deg);"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>'
+      });
+
+      planeMarker = window.L.marker(points[midIdx], { icon: planeIcon, interactive: false }).addTo(routeLayerGroup);
+      if (!prefersReduced) {
+        animRaf = window.requestAnimationFrame(stepPlaneFrame);
+      }
+
+      var bounds = window.L.latLngBounds(points);
+      map.fitBounds(bounds, { padding: [36, 44], maxZoom: 6, animate: !prefersReduced });
+    }
+
+    function updateWeatherUI(orig, dest, origWx, destWx, live) {
+      if (origWx) {
+        activeWeather.origin = origWx;
+        originWxEl.textContent = orig.code + ' · ' + Math.round(origWx.temp) + '°F · ' + Math.round(origWx.wind) + ' kt · ' + describeWmo(origWx.code);
+      } else {
+        originWxEl.textContent = orig.code + ' · Weather unavailable';
+      }
+
+      if (destWx) {
+        activeWeather.dest = destWx;
+        destWxEl.textContent = dest.code + ' · ' + Math.round(destWx.temp) + '°F · ' + Math.round(destWx.wind) + ' kt · ' + describeWmo(destWx.code);
+      } else {
+        destWxEl.textContent = dest.code + ' · Weather unavailable';
+      }
+
+      if (live && origWx && destWx) {
         var risk = computeRisk(origWx, destWx);
         statusBadge.className = risk.badge;
         statusDot.className = risk.dot;
         statusText.textContent = risk.label;
+        if (apiLabel) apiLabel.textContent = 'Live Weather · Route Connected';
+        if (apiDot) apiDot.className = 'w-1.5 h-1.5 rounded-full bg-on-time';
       } else {
         statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-on-time/15 border border-on-time/40 text-on-time font-label text-label-md';
         statusDot.className = 'w-1.5 h-1.5 rounded-full bg-on-time';
-        statusText.textContent = 'Model Ready';
+        statusText.textContent = 'Route Ready';
+        if (apiLabel) apiLabel.textContent = 'Offline Route Geometry';
+        if (apiDot) apiDot.className = 'w-1.5 h-1.5 rounded-full bg-secondary';
       }
+    }
 
-      buttons.forEach(function (btn) {
-        var active = btn.getAttribute('data-hero-corridor') === key;
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    function fetchPointWeather(ap) {
+      var key = ap.lat.toFixed(3) + ',' + ap.lon.toFixed(3);
+      if (weatherCache[key]) return Promise.resolve(weatherCache[key]);
+
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + ap.lat +
+        '&longitude=' + ap.lon +
+        '&current=temperature_2m,wind_speed_10m,weather_code&temperature_unit=fahrenheit&wind_speed_unit=kn';
+
+      return fetch(url)
+        .then(function (r) {
+          if (!r.ok) throw new Error('WX status ' + r.status);
+          return r.json();
+        })
+        .then(function (d) {
+          var c = d && d.current;
+          if (!c) return null;
+          var parsed = {
+            temp: Number(c.temperature_2m),
+            wind: Number(c.wind_speed_10m),
+            code: Number(c.weather_code)
+          };
+          weatherCache[key] = parsed;
+          return parsed;
+        })
+        .catch(function () { return null; });
+    }
+
+    var activeRequestId = 0;
+
+    function updateRoute(orig, dest) {
+      if (!orig || !dest) return;
+      originAirport = orig;
+      destAirport = dest;
+
+      fromInput.value = formatInputLabel(orig);
+      toInput.value = formatInputLabel(dest);
+
+      var distKm = haversineKm(orig.lat, orig.lon, dest.lat, dest.lon);
+      lastDistanceMiles = Math.max(1, Math.round(distKm * 0.621371));
+      var distNm = Math.round(distKm * 0.539957);
+
+      routeLabel.textContent = orig.code + ' → ' + dest.code;
+      routeSubtitle.textContent = lastDistanceMiles.toLocaleString() + ' mi (' + distNm.toLocaleString() + ' NM) · ' + formatDuration(distKm);
+
+      // Update preset button active highlight
+      var routeKey = orig.code + '-' + dest.code;
+      presetBtns.forEach(function (btn) {
+        var active = btn.getAttribute('data-hero-preset') === routeKey;
         btn.className = active
           ? 'px-2 py-0.5 rounded-sm font-mono text-[11px] bg-secondary/20 text-secondary border border-secondary/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary'
-          : 'px-2 py-0.5 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-transparent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary';
+          : 'px-2 py-0.5 rounded-sm font-mono text-[11px] text-on-surface-variant hover:text-on-surface border border-outline/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary';
+      });
+
+      var points = computeGreatCirclePoints(orig, dest, 64);
+      drawRouteOnMap(orig, dest, points);
+
+      if (apiLabel) apiLabel.textContent = 'Fetching Live Route Weather…';
+      if (apiDot) apiDot.className = 'w-1.5 h-1.5 rounded-full bg-secondary animate-pulse';
+
+      var reqId = ++activeRequestId;
+      Promise.all([fetchPointWeather(orig), fetchPointWeather(dest)]).then(function (wxPair) {
+        if (reqId !== activeRequestId) return;
+        var live = Boolean(wxPair[0] && wxPair[1]);
+        updateWeatherUI(orig, dest, wxPair[0], wxPair[1], live);
       });
     }
 
-    buttons.forEach(function (btn) {
+    // Autocomplete Dropdown Setup
+    function setupAutocomplete(inputEl, menuEl, isOrigin) {
+      function closeMenu() {
+        menuEl.classList.add('hidden');
+      }
+
+      function renderMenu(items) {
+        menuEl.textContent = '';
+        if (!items.length) {
+          var emptyLi = document.createElement('li');
+          emptyLi.className = 'px-3 py-2 font-body text-xs text-on-surface-variant';
+          emptyLi.textContent = 'Press Enter to search global city…';
+          menuEl.appendChild(emptyLi);
+          menuEl.classList.remove('hidden');
+          return;
+        }
+
+        items.forEach(function (ap) {
+          var li = document.createElement('li');
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'option');
+          btn.className = 'w-full px-3 py-2 text-left hover:bg-surface-container focus:bg-surface-container focus:outline-none flex items-center justify-between gap-2 transition-colors';
+
+          var left = document.createElement('span');
+          left.className = 'flex items-center gap-2 min-w-0';
+
+          var codeSpan = document.createElement('span');
+          codeSpan.className = 'font-mono text-xs font-semibold text-secondary shrink-0';
+          codeSpan.textContent = ap.code;
+
+          var citySpan = document.createElement('span');
+          citySpan.className = 'font-body text-xs text-on-surface truncate';
+          citySpan.textContent = ap.city + (ap.name && ap.name !== ap.city ? ' — ' + ap.name : '');
+
+          left.appendChild(codeSpan);
+          left.appendChild(citySpan);
+
+          var countrySpan = document.createElement('span');
+          countrySpan.className = 'font-mono text-[10px] text-on-surface-variant shrink-0';
+          countrySpan.textContent = ap.country;
+
+          btn.appendChild(left);
+          btn.appendChild(countrySpan);
+
+          btn.addEventListener('mousedown', function (e) {
+            e.preventDefault();
+            closeMenu();
+            if (isOrigin) updateRoute(ap, destAirport);
+            else updateRoute(originAirport, ap);
+          });
+
+          li.appendChild(btn);
+          menuEl.appendChild(li);
+        });
+
+        menuEl.classList.remove('hidden');
+      }
+
+      inputEl.addEventListener('focus', function () {
+        inputEl.select();
+        renderMenu(searchAirports(''));
+      });
+
+      inputEl.addEventListener('input', function () {
+        renderMenu(searchAirports(inputEl.value));
+      });
+
+      inputEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeMenu();
+          inputEl.value = formatInputLabel(isOrigin ? originAirport : destAirport);
+          inputEl.blur();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          closeMenu();
+          resolveAirportAsync(inputEl.value).then(function (ap) {
+            if (!ap) return;
+            if (isOrigin) updateRoute(ap, destAirport);
+            else updateRoute(originAirport, ap);
+          });
+        }
+      });
+
+      inputEl.addEventListener('blur', function () {
+        setTimeout(closeMenu, 120);
+      });
+    }
+
+    setupAutocomplete(fromInput, fromMenu, true);
+    setupAutocomplete(toInput, toMenu, false);
+
+    if (routeForm) {
+      routeForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        Promise.all([
+          resolveAirportAsync(fromInput.value),
+          resolveAirportAsync(toInput.value)
+        ]).then(function (pair) {
+          updateRoute(pair[0] || originAirport, pair[1] || destAirport);
+        });
+      });
+    }
+
+    if (swapBtn) {
+      swapBtn.addEventListener('click', function () {
+        updateRoute(destAirport, originAirport);
+      });
+    }
+
+    presetBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        renderCorridor(btn.getAttribute('data-hero-corridor'));
+        var parts = (btn.getAttribute('data-hero-preset') || '').split('-');
+        var o = airportsByCode[parts[0]];
+        var d = airportsByCode[parts[1]];
+        if (o && d) updateRoute(o, d);
       });
     });
 
-    renderCorridor(activeCorridorKey);
+    if (predictBtn) {
+      predictBtn.addEventListener('click', function () {
+        var form = document.getElementById('predict-form');
+        if (form) {
+          var oInput = form.querySelector('input[name="origin"]');
+          var dInput = form.querySelector('input[name="destination"]');
+          var distInput = form.querySelector('input[name="distance"]');
+          var tempInput = form.querySelector('input[name="temperature"]');
+          var windInput = form.querySelector('input[name="wind_speed"]');
 
-    var lats = hubOrder.map(function (c) { return hubs[c].lat; }).join(',');
-    var lons = hubOrder.map(function (c) { return hubs[c].lon; }).join(',');
-    var apiUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats +
-      '&longitude=' + lons +
-      '&current=temperature_2m,wind_speed_10m,weather_code&temperature_unit=fahrenheit&wind_speed_unit=kn';
-
-    fetch(apiUrl)
-      .then(function (r) {
-        if (!r.ok) throw new Error('Weather API status ' + r.status);
-        return r.json();
-      })
-      .then(function (data) {
-        if (!Array.isArray(data) || data.length !== hubOrder.length) {
-          throw new Error('Unexpected weather payload');
+          if (oInput) oInput.value = originAirport.code;
+          if (dInput) dInput.value = destAirport.code;
+          if (distInput) distInput.value = String(lastDistanceMiles);
+          if (tempInput && activeWeather.origin) tempInput.value = String(Math.round(activeWeather.origin.temp));
+          if (windInput && activeWeather.origin) windInput.value = String(Math.round(activeWeather.origin.wind));
         }
-        hubOrder.forEach(function (code, idx) {
-          var cur = data[idx] && data[idx].current;
-          if (!cur) return;
-          liveWeather[code] = {
-            temp: Number(cur.temperature_2m),
-            wind: Number(cur.wind_speed_10m),
-            code: Number(cur.weather_code)
-          };
-        });
-        isLive = true;
-        if (apiLabel) apiLabel.textContent = 'Live Weather API · Open-Meteo';
-        if (apiDot) apiDot.className = 'w-1.5 h-1.5 rounded-full bg-on-time';
-        renderCorridor(activeCorridorKey);
-      })
-      .catch(function () {
-        isLive = false;
-        if (apiLabel) apiLabel.textContent = 'Sample Corridor Telemetry';
-        if (apiDot) apiDot.className = 'w-1.5 h-1.5 rounded-full bg-secondary';
-        renderCorridor(activeCorridorKey);
+        showView('predict', null, true);
       });
+    }
+
+    updateRoute(originAirport, destAirport);
   })();
 
   // Initial route sync
